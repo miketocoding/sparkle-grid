@@ -75,28 +75,29 @@ export function drawCellSquare(ctx: CanvasRenderingContext2D, color: string, cx:
 }
 
 /**
- * A whole empty cell of size `s`: a pale wash of the color it needs, with a
- * hollow ring where the bead belongs. Clearly not a bead, still readable.
+ * A whole empty cell of size `s`: the same colored square as a filled cell,
+ * with a small hole where the bead belongs. The hole shows the panel behind
+ * it, with a dark rim and a shadow under its top edge, so it reads as an
+ * empty socket and never as a bead.
  */
 export function drawEmptyCell(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, s: number) {
-  const inset = s * 0.025;
-  ctx.fillStyle = mix(color, panel(), 0.62);
-  ctx.beginPath();
-  ctx.roundRect(cx - s / 2 + inset, cy - s / 2 + inset, s - inset * 2, s - inset * 2, s * 0.16);
-  ctx.fill();
-  if (s >= 10) {
-    ctx.strokeStyle = mix(color, panel(), 0.3, 0.7);
-    ctx.lineWidth = Math.max(1, s * 0.05);
-    ctx.stroke();
-  }
-  // The hole: a ring in the cell's full color around a slightly recessed center.
-  const r = s * BEAD * 0.42;
-  ctx.fillStyle = mix(color, panel(), 0.78);
+  drawCellSquare(ctx, color, cx, cy, s);
+  const r = s * 0.24;
+  const th = theme();
+  ctx.fillStyle = `rgb(${th.panel.join(',')})`;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = mix(color, INK, 0.08, 0.9);
-  ctx.lineWidth = Math.max(1, s * 0.07);
+  if (s >= 10) {
+    // Inner shadow: the hole is recessed, so its top edge casts a shadow.
+    const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r * 0.3);
+    g.addColorStop(0, `rgba(${th.shadow},${th.name === 'night' ? 0.5 : 0.22})`);
+    g.addColorStop(1, `rgba(${th.shadow},0)`);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  ctx.strokeStyle = mix(color, INK, 0.35, 0.85);
+  ctx.lineWidth = Math.max(1, s * 0.05);
   ctx.stroke();
 }
 
