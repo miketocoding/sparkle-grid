@@ -29,16 +29,16 @@ export interface Level {
 
 /** Level order. Difficulty tuning (more colors, smaller patches) comes later. */
 export const LEVELS: LevelEntry[] = [
-  { picture: heart as LevelPicture, seed: 1039 },
-  { picture: sun as LevelPicture, seed: 2004 },
-  { picture: mushroom as LevelPicture, seed: 3046 },
-  { picture: flower as LevelPicture, seed: 4020 },
-  { picture: cactus as LevelPicture, seed: 5126 },
-  { picture: fish as LevelPicture, seed: 6074 },
-  { picture: house as LevelPicture, seed: 7097 },
-  { picture: cat as LevelPicture, seed: 9854 },
-  { picture: tree as LevelPicture, seed: 9114 },
-  { picture: dog as LevelPicture, seed: 11519 },
+  { picture: heart as LevelPicture, seed: 1857 },
+  { picture: sun as LevelPicture, seed: 3009 },
+  { picture: mushroom as LevelPicture, seed: 3433 },
+  { picture: flower as LevelPicture, seed: 5130 },
+  { picture: cactus as LevelPicture, seed: 5272 },
+  { picture: fish as LevelPicture, seed: 6652 },
+  { picture: house as LevelPicture, seed: 7698 },
+  { picture: cat as LevelPicture, seed: 9482 },
+  { picture: tree as LevelPicture, seed: 9689 },
+  { picture: dog as LevelPicture, seed: 10269 },
 ];
 
 const cache = new Map<number, Level>();

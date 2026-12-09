@@ -11,6 +11,19 @@ describe('scramble', () => {
     expect(isValidStart(board, start)).toBe(true);
   });
 
+  it('gives every level the same layout on every JavaScript engine', () => {
+    // If this changes, the scramble or a seed changed: re-pick seeds
+    // (fewest one-gem moves) and bump GENERATOR_VERSION.
+    const hash = (a: Int16Array) => {
+      let x = 2166136261;
+      for (const v of a) x = Math.imul(x ^ (v + 1), 16777619) >>> 0;
+      return x;
+    };
+    expect(LEVELS.map((_, i) => hash(getLevel(i).start))).toEqual([
+      2214173651, 2831770861, 3926772318, 1830517387, 2736173811, 1281153242, 2976012742, 3186262206, 1664147656, 385444540,
+    ]);
+  });
+
   it('is the same for the same seed', () => {
     const board = buildBoard(LEVELS[2].picture);
     expect(Array.from(scramble(board, 5))).toEqual(Array.from(scramble(board, 5)));

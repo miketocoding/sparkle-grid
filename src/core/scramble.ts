@@ -111,9 +111,11 @@ function chunked(board: Board, rng: Rng): Int16Array | null {
   };
   // Smallest area of a color, so small areas are used up whole.
   const smallest = (color: number) => {
-    const ps = pool.filter((p) => p.color === color);
-    ps.sort((x, y) => x.cells.length - y.cells.length || rng() - 0.5);
-    return ps[0];
+    // Random tie-break drawn up front: a random sort comparator would make
+    // the layout depend on the browser's sort algorithm.
+    const ps = pool.filter((p) => p.color === color).map((p) => ({ p, r: rng() }));
+    ps.sort((x, y) => x.p.cells.length - y.p.cells.length || x.r - y.r);
+    return ps[0].p;
   };
   /** How many of these cells already sit next to gems of `color`. */
   const touches = (cells: number[], color: number) => {
