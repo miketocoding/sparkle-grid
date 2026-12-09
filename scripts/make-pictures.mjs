@@ -1,4 +1,4 @@
-// Draws the 10 original starter pictures and writes them as level JSON to
+// Draws the original level pictures and writes them as level JSON to
 // src/levels/pictures/. Small ones are ASCII art, bigger ones are built from
 // simple shapes. Run: npm run pictures   (add --preview <dir> for PNG previews)
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -363,7 +363,304 @@ function dog() {
   };
 }
 
-const pictures = [heart, sun, mushroom, flower, cactus, fish(), house(), cat(), tree(), dog()];
+// ---- Levels 11–20 -------------------------------------------------------------
+
+function strawberry() {
+  // 0 outline, 1 red, 2 shine, 3 seeds, 4 leaves, 5 stem
+  const p = new Pic(20, 22);
+  p.ellipse(10, 11, 8.6, 6.4, 1);
+  p.poly([[1.5, 11.5], [18.5, 11.5], [14, 18.5], [10, 21], [6, 18.5]], 1);
+  p.ellipse(5.4, 10.5, 1.4, 2.6, 2, [1]);
+  for (const [x, y] of [[10, 10], [14.5, 11.5], [7.5, 14], [12, 16]]) p.block(x, y, 2, 2, 3, [1]);
+  p.poly([[2, 6.5], [7, 3.8], [10, 4.8], [13, 3.8], [18, 6.5], [13.5, 8.6], [10, 7.2], [6.5, 8.6]], 4);
+  p.rect(9, 0, 10, 3, 5);
+  p.outline(0);
+  return { id: 'strawberry', name: 'Sweet Strawberry', palette: ['#6b2a4a', '#ff4466', '#ffc2cc', '#ffe36e', '#3fbf5a', '#7a5230'], grid: p.g };
+}
+
+function ladybug() {
+  // 0 outline and spots, 1 red, 2 leaf, 3 leaf vein, 4 eyes
+  const p = new Pic(22, 22);
+  p.poly([[0.5, 21.5], [2.5, 10], [8, 3.5], [21.5, 0.5], [19.5, 13], [12.5, 19.5]], 2);
+  p.stroke([[1, 21], [19, 3]], 0.6, 3, [2]);
+  p.stroke([[6.5, 15.5], [5, 9]], 0.5, 3, [2]);
+  p.stroke([[12.5, 9.5], [18, 10]], 0.5, 3, [2]);
+  p.circle(12, 6.5, 3.4, 0); // head
+  p.stroke([[10.5, 3.5], [8.5, 0.5]], 0.5, 0);
+  p.stroke([[13.5, 3.5], [15.5, 0.5]], 0.5, 0);
+  p.circle(12, 13, 6.6, 1); // shell
+  p.rect(11, 7, 12, 19, 0, [1]); // wing split
+  for (const [x, y] of [[8.6, 10.6], [15.4, 10.6], [8, 15], [16, 15]]) p.block(x, y, 2, 2, 0, [1]);
+  p.block(10, 5.4, 2, 1, 4);
+  p.block(14, 5.4, 2, 1, 4);
+  p.outline(0);
+  return { id: 'ladybug', name: 'Ladybug', palette: ['#2b2440', '#ff3b3b', '#7ad06a', '#2f8a4a', '#ffffff'], grid: p.g };
+}
+
+function sailboat() {
+  // 0 mast, 1 hull, 2 sails, 3 sail stripe and flag, 4 sea, 5 wave tops, 6 sun
+  const p = new Pic(24, 24);
+  p.circle(20, 3.8, 3.2, 6);
+  p.rect(0, 18, 23, 23, 4);
+  for (const y of [19.4, 22.2]) p.stroke([[-1, y], [2, y - 0.9], [5, y], [8, y - 0.9], [11, y], [14, y - 0.9], [17, y], [20, y - 0.9], [23, y], [25, y - 0.9]], 0.5, 5, [4]);
+  p.poly([[2.5, 15.5], [21.5, 15.5], [18, 19.6], [6, 19.6]], 1);
+  p.rect(11, 1, 11, 15, 0);
+  p.poly([[12.2, 2.5], [12.2, 15.2], [20.5, 15.2]], 2);
+  p.poly([[10.8, 4.5], [10.8, 15.2], [3.5, 15.2]], 2);
+  p.each((x, y) => y > 10 && y < 12.2, 3, [2]);
+  p.poly([[12, 0], [12, 2.2], [15.5, 1.1]], 3);
+  return { id: 'sailboat', name: 'Little Sailboat', palette: ['#5a4632', '#b8643c', '#fffaf0', '#ff5d73', '#2f7fd6', '#9be3ff', '#ffcf33'], grid: p.g };
+}
+
+function cupcake() {
+  // 0 outline, 1 wrapper, 2 wrapper stripes, 3 frosting, 4 frosting shade, 5 cherry, 6 sprinkles
+  const p = new Pic(22, 28);
+  p.poly([[2.5, 18.5], [19.5, 18.5], [17.2, 27], [4.8, 27]], 1);
+  for (const x of [5.5, 9, 12.5, 16]) p.stroke([[x, 19], [x + (11 - x) * 0.14, 26.5]], 0.55, 2, [1]);
+  p.ellipse(11, 17.5, 10, 2.6, 3);
+  p.ellipse(11, 14, 8.4, 2.8, 3);
+  p.ellipse(11, 10.5, 6.6, 2.6, 3);
+  p.ellipse(11, 7.6, 4.2, 2.2, 3);
+  p.each((x, y) => x + 0.45 * y > 22.5, 4, [3]);
+  p.circle(11, 4, 2.2, 5);
+  p.stroke([[11.5, 2], [13.5, 0]], 0.5, 0);
+  for (const [x, y] of [[6, 16.6], [13, 17.6], [9, 13.2], [15, 13.6], [8.4, 10], [12.6, 8.2], [4.6, 13.6]]) p.block(x, y, 2, 1, 6, [3, 4]);
+  p.outline(0);
+  return { id: 'cupcake', name: 'Party Cupcake', palette: ['#5a3d6b', '#6ec6ff', '#2f7fd0', '#ffc2e0', '#ff7ab8', '#e3283c', '#ffe14d'], grid: p.g };
+}
+
+function rainbow() {
+  // 0 outline, 1–6 rainbow, 7 clouds
+  const p = new Pic(28, 21);
+  [1, 2, 3, 4, 5, 6].forEach((c, i) => p.each((x, y) => {
+    const d = Math.hypot(x - 14, y - 17.5);
+    return y < 17.5 && d <= 13.6 - 1.8 * i && d > 11.8 - 1.8 * i;
+  }, c));
+  for (const [cx, s] of [[4.5, 1], [23.5, -1]]) {
+    p.ellipse(cx, 16.6, 4.4, 2.3, 7);
+    p.ellipse(cx + 2.6 * s, 14.6, 2.6, 2.4, 7);
+    p.ellipse(cx - 1.2 * s, 14.4, 2.2, 2, 7);
+  }
+  p.outline(0);
+  return { id: 'rainbow', name: 'Rainbow', palette: ['#4b3d73', '#ff4d5e', '#ff9a3c', '#ffe14d', '#4cc96a', '#4a9cff', '#9b6bff', '#ffffff'], grid: p.g };
+}
+
+function balloon() {
+  // 0 outline, 1 red, 2 yellow, 3 teal, 4 basket, 5 ropes, 6 clouds
+  const p = new Pic(24, 32);
+  p.ellipse(4, 25, 3.6, 1.8, 6);
+  p.ellipse(5.8, 23.6, 2.2, 1.8, 6);
+  p.ellipse(20.2, 28.4, 2.8, 1.5, 6);
+  p.ellipse(19.2, 27.2, 1.8, 1.4, 6);
+  const hw = (y) => (y <= 13 ? Math.sqrt(Math.max(0, 81 - (y - 10) ** 2)) : 8.5 - (y - 13) * (6 / 8.5));
+  const stripes = [1, 2, 3, 2, 1];
+  p.each((x, y) => y > 1 && y < 21.5 && Math.abs(x - 12) < hw(y), 1);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 24; x++) {
+    if (p.g[y][x] !== 1) continue;
+    const u = (x + 0.5 - 12) / hw(y + 0.5);
+    p.g[y][x] = stripes[Math.min(4, Math.max(0, Math.floor((u + 1) * 2.5)))];
+  }
+  p.stroke([[9.5, 21.5], [10, 25]], 0.4, 5);
+  p.stroke([[14.5, 21.5], [14, 25]], 0.4, 5);
+  p.rect(9, 25, 15, 29, 4);
+  p.outline(0);
+  return { id: 'balloon', name: 'Hot Air Balloon', palette: ['#4a3b66', '#ff5a5f', '#ffd23f', '#2ec4b6', '#b07040', '#e8c9a0', '#ffffff'], grid: p.g };
+}
+
+function snail() {
+  // 0 outline, 1 shell, 2 spiral, 3 body, 4 grass, 5 petals, 6 flower center
+  const p = new Pic(28, 22);
+  p.rect(0, 19, 27, 21, 4);
+  p.ellipse(7, 19.5, 5, 1.6, 4);
+  p.ellipse(22, 19.5, 6, 1.4, 4);
+  p.stroke([[3, 19], [3, 13]], 0.55, 4);
+  p.circle(3, 11.5, 2.4, 5);
+  p.block(3, 11.5, 2, 2, 6);
+  p.ellipse(15, 16.8, 10, 2.2, 3); // foot
+  p.ellipse(23, 12.5, 2.8, 4.6, 3); // head
+  p.stroke([[22, 9], [20.5, 3.5]], 0.5, 3);
+  p.stroke([[24.5, 9], [26, 3.5]], 0.5, 3);
+  p.block(20.5, 3, 2, 2, 0);
+  p.block(26, 3, 2, 2, 0);
+  p.circle(13, 10.5, 6.6, 1); // shell
+  const pts = [];
+  for (let t = 0; t <= Math.PI * 3.2; t += 0.15) { const r = 0.6 + 4.6 * (t / (Math.PI * 3.2)); pts.push([13 + r * Math.cos(t), 10.5 + r * Math.sin(t)]); }
+  p.stroke(pts, 0.5, 2, [1]);
+  p.block(23.5, 11.5, 2, 1, 0); // eye
+  p.outline(0);
+  return { id: 'snail', name: 'Garden Snail', palette: ['#4a3b5c', '#ff9f43', '#b5542a', '#c6e86a', '#43a85a', '#ff8fc8', '#ffffff'], grid: p.g };
+}
+
+function owl() {
+  // 0 outline and pupils, 1 feathers, 2 belly, 3 belly marks, 4 eye white, 5 iris, 6 beak and feet, 7 branch, 8 leaves
+  const p = new Pic(26, 28);
+  p.stroke([[-1, 24.5], [27, 23.2]], 1.4, 7);
+  p.ellipse(3.5, 21.4, 2.6, 1.3, 8);
+  p.ellipse(22.5, 26.6, 2.8, 1.3, 8);
+  p.poly([[4.5, 8], [5.5, 1.5], [10.5, 5]], 1);
+  p.poly([[21.5, 8], [20.5, 1.5], [15.5, 5]], 1);
+  p.ellipse(13, 13.5, 8.6, 9.4, 1);
+  p.ellipse(13, 17, 5.6, 5.6, 2, [1]);
+  for (const [x, y] of [[10.6, 15.2], [15.4, 15.2], [13, 17.6], [10.6, 20], [15.4, 20]]) p.block(x, y, 2, 1, 3, [2]);
+  for (const x of [9.2, 16.8]) {
+    p.circle(x, 9.8, 3.4, 4);
+    p.circle(x, 9.8, 2.2, 5);
+    p.block(x, 9.8, 2, 2, 0);
+  }
+  p.block(13, 12.6, 2, 2, 6);
+  p.outline(0);
+  p.block(10.6, 23.2, 3, 1, 6);
+  p.block(15.4, 23.2, 3, 1, 6);
+  return { id: 'owl', name: 'Night Owl', palette: ['#3d2f4f', '#8a4f2e', '#f5d9a8', '#d99050', '#ffffff', '#ffc61a', '#ff6a2a', '#8c7f96', '#5cbf5a'], grid: p.g };
+}
+
+function turtle() {
+  // 0 outline and eye, 1 shell, 2 shell plates, 3 skin, 4 cheek, 5 sand, 6 shell rim
+  const p = new Pic(28, 24);
+  p.ellipse(14, 23.4, 14.5, 2.4, 5);
+  p.ellipse(7, 19.4, 2.6, 2.6, 3);
+  p.ellipse(19, 19.4, 2.6, 2.6, 3);
+  p.poly([[1, 17.5], [3.5, 15], [4, 17.5]], 3);
+  p.ellipse(23.4, 12.6, 3.6, 3.2, 3);
+  p.ellipse(21, 15.6, 2.6, 1.6, 3);
+  p.each((x, y) => y < 16 && ((x - 13) / 10.4) ** 2 + ((y - 16) / 9.6) ** 2 <= 1, 1);
+  p.each((x, y) => y >= 15 && y < 17.4 && Math.abs(x - 13) < 11.2, 6);
+  for (const [x, y, r] of [[13, 10.2, 2.4], [7.8, 12.4, 2], [18.2, 12.4, 2]]) p.circle(x, y, r, 2, [1]);
+  p.block(24.4, 11.8, 2, 2, 0);
+  p.block(25.6, 14, 2, 1, 4);
+  p.outline(0);
+  return { id: 'turtle', name: 'Slow Turtle', palette: ['#2a3a34', '#3f9b5a', '#b6e86a', '#9fe0d0', '#ff8fa8', '#e8d4b0', '#8a5a3a'], grid: p.g };
+}
+
+function moon() {
+  // 0 outline, 1 moon and stars, 2 moon shade, 3 cap, 4 brim and pompom, 5 cloud, 6 cheek
+  const p = new Pic(28, 30);
+  const crescent = (x, y) => Math.hypot(x - 13, y - 17) <= 10.5 && Math.hypot(x - 19.5, y - 14) > 8.4;
+  p.each(crescent, 1);
+  p.each((x, y) => crescent(x, y) && Math.hypot(x - 14.2, y - 16.4) > 9.2, 2);
+  p.poly([[6, 9.5], [12, 5.2], [19, 3.2], [24, 4.6], [19.5, 5.6], [13.5, 8.6], [9, 12]], 3);
+  p.stroke([[6.5, 10.2], [12.5, 6]], 0.9, 4);
+  p.circle(24.4, 5.6, 1.9, 4);
+  p.stroke([[6, 15.6], [7.6, 16.6], [9.2, 15.8]], 0.5, 0); // sleepy eye
+  p.block(7.4, 19.4, 2, 2, 6);
+  p.stroke([[8.6, 22.6], [10.2, 23.4], [11.8, 22.6]], 0.5, 0); // smile
+  for (const [x, y] of [[22.5, 19.5], [25.5, 11.5], [4, 3.5], [16.5, 1.6]]) {
+    p.block(x, y, 3, 1, 1);
+    p.block(x, y, 1, 3, 1);
+  }
+  p.ellipse(19.5, 27, 6.4, 2.2, 5);
+  p.ellipse(16.6, 25.4, 3, 2, 5);
+  p.ellipse(21.8, 25.2, 3, 2.1, 5);
+  p.outline(0);
+  return { id: 'moon', name: 'Sleepy Moon', palette: ['#3b3366', '#ffe68f', '#e98a3a', '#5b7cfa', '#ffffff', '#c8b8f0', '#ff9fb5'], grid: p.g };
+}
+function bunny() {
+  // 0 outline and eyes, 1 fur, 2 ears and nose, 3 carrot, 4 carrot leaves, 5 grass, 6 belly and muzzle
+  const p = new Pic(24, 28);
+  p.rect(0, 25, 23, 27, 5);
+  p.ellipse(4.5, 25, 4.5, 1.4, 5);
+  p.ellipse(19.5, 25, 4.5, 1.3, 5);
+  p.ellipse(8.5, 6.2, 2.4, 5.6, 1);
+  p.ellipse(15.5, 6.2, 2.4, 5.6, 1);
+  p.ellipse(8.5, 6.6, 1.1, 4, 2, [1]);
+  p.ellipse(15.5, 6.6, 1.1, 4, 2, [1]);
+  p.ellipse(12, 21, 7, 5, 1);
+  p.ellipse(8, 25.2, 2.6, 1.4, 1);
+  p.ellipse(16, 25.2, 2.6, 1.4, 1);
+  p.ellipse(12, 13.5, 6.6, 5, 1);
+  p.ellipse(11.4, 21.6, 4.4, 3.8, 6, [1]);
+  p.ellipse(12, 16, 3, 1.8, 6, [1]);
+  p.block(9.4, 13, 2, 2, 0);
+  p.block(14.6, 13, 2, 2, 0);
+  p.block(12, 15.6, 2, 1, 2);
+  p.stroke([[17.6, 16.6], [20, 13.6]], 0.6, 4);
+  p.stroke([[18.4, 17.2], [21.6, 16.2]], 0.6, 4);
+  p.poly([[15.4, 16.2], [19.2, 18.6], [12.4, 24.6]], 3);
+  p.outline(0);
+  return { id: 'bunny', name: 'Bunny & Carrot', palette: ['#5a4a6e', '#c4b2ec', '#ff9cc4', '#ff8a1f', '#a5e05a', '#3f9a52', '#ffffff'], grid: p.g };
+}
+
+function whale() {
+  // 0 outline and eye, 1 whale, 2 belly, 3 spout and wave tops, 4 sea, 5 cheek
+  const p = new Pic(28, 22);
+  p.rect(0, 18, 27, 21, 4);
+  p.stroke([[-1, 18.6], [2, 17.8], [5, 18.6], [8, 17.8], [11, 18.6], [14, 17.8], [17, 18.6], [20, 17.8], [23, 18.6], [26, 17.8], [29, 18.6]], 0.5, 3, [4]);
+  p.poly([[19, 13], [23, 9], [22, 5.5], [24.6, 7.4], [27.4, 5], [26.6, 9.6], [22.4, 15]], 1);
+  p.ellipse(12, 13, 10, 6, 1);
+  p.ellipse(11, 16.4, 8, 2.8, 2, [1]);
+  p.block(6.4, 11.4, 2, 2, 0);
+  p.block(4.8, 14.2, 2, 1, 5);
+  p.stroke([[9, 6.4], [9, 3.4]], 0.6, 3);
+  p.circle(6.4, 2.4, 1.4, 3);
+  p.circle(11.6, 2.4, 1.4, 3);
+  p.outline(0);
+  return { id: 'whale', name: 'Happy Whale', palette: ['#2a3060', '#4a7fe0', '#ffffff', '#8fe0ff', '#2bb5a0', '#ff9fc0'], grid: p.g };
+}
+
+function teacup() {
+  // 0 outline, 1 cup and steam, 2 cup dots, 3 tea, 4 saucer
+  const p = new Pic(26, 24);
+  p.ellipse(12, 21, 11.5, 2.2, 4);
+  const ring = [];
+  for (let a = -Math.PI / 2; a <= Math.PI / 2 + 0.01; a += 0.2) ring.push([20.2 + 3 * Math.cos(a), 13.4 + 3 * Math.sin(a)]);
+  p.stroke(ring, 0.75, 1);
+  p.each((x, y) => y > 9.5 && ((x - 12) / 8.6) ** 2 + ((y - 9.5) / 10.2) ** 2 <= 1, 1);
+  p.ellipse(12, 9.5, 8.6, 1.6, 3);
+  for (const [x, y] of [[7.4, 13.6], [12, 15.6], [16.6, 13.6]]) p.block(x, y, 2, 2, 2, [1]);
+  p.stroke([[9, 6.6], [8, 4.8], [9.4, 3], [8.4, 1]], 0.55, 1);
+  p.stroke([[14.4, 6.6], [13.4, 4.8], [14.8, 3], [13.8, 1]], 0.55, 1);
+  p.outline(0);
+  return { id: 'teacup', name: 'Bedtime Tea', palette: ['#4a3b66', '#ffffff', '#7ab8ff', '#d9a25a', '#ffb3cf'], grid: p.g };
+}
+
+function penguin() {
+  // 0 outline and eyes, 1 body, 2 belly and face, 3 beak and feet, 4 scarf, 5 ice, 6 hat
+  const p = new Pic(24, 30);
+  p.rect(0, 26, 23, 29, 5);
+  p.ellipse(12, 26, 11, 1.4, 5);
+  p.ellipse(4.6, 17.4, 2, 5, 1);
+  p.ellipse(19.4, 17.4, 2, 5, 1);
+  p.ellipse(12, 16.4, 7.6, 9.6, 1);
+  p.ellipse(12, 19, 5.2, 6.6, 2, [1]);
+  p.ellipse(9.8, 10.4, 2.6, 2.6, 2, [1]);
+  p.ellipse(14.2, 10.4, 2.6, 2.6, 2, [1]);
+  p.block(10, 10.4, 2, 2, 0);
+  p.block(14, 10.4, 2, 2, 0);
+  p.block(12, 12.8, 2, 2, 3);
+  p.rect(5, 14, 18, 15, 4, [1, 2]);
+  p.block(16.4, 17.6, 2, 3, 4);
+  p.ellipse(8.6, 25.8, 2.4, 1, 3);
+  p.ellipse(15.4, 25.8, 2.4, 1, 3);
+  p.each((x, y) => y < 7 && ((x - 12) / 6.4) ** 2 + ((y - 7) / 4.6) ** 2 <= 1, 6);
+  p.circle(12, 1.8, 1.7, 2);
+  p.outline(0);
+  return { id: 'penguin', name: 'Cosy Penguin', palette: ['#1e1a2e', '#3d4f8a', '#ffffff', '#ff9a2a', '#e8394f', '#7fc8ef', '#4cc96a'], grid: p.g };
+}
+
+function lighthouse() {
+  // 0 outline, 1 tower, 2 stripes and roof, 3 lamp, 4 rocks, 5 sea, 6 light beams, 7 door and windows
+  const p = new Pic(24, 34);
+  p.poly([[13, 6.2], [24, 2], [24, 10.6]], 6);
+  p.poly([[11, 6.2], [0, 2], [0, 10.6]], 6);
+  p.rect(0, 30, 23, 33, 5);
+  p.ellipse(12, 30.4, 8.4, 2.6, 4);
+  p.ellipse(5.4, 31.4, 4, 2, 4);
+  p.poly([[7.6, 30], [16.4, 30], [14.6, 10], [9.4, 10]], 1);
+  p.each((x, y) => (y > 13 && y < 16) || (y > 19 && y < 22) || (y > 25 && y < 28), 2, [1]);
+  p.rect(10, 5, 13, 8, 3);
+  p.poly([[8.4, 5.2], [12, 0.8], [15.6, 5.2]], 2);
+  p.block(12, 17.6, 2, 2, 7);
+  p.block(12, 23.6, 2, 2, 7);
+  p.block(12, 28.8, 2, 3, 7);
+  p.outline(0);
+  return { id: 'lighthouse', name: 'Lighthouse', palette: ['#3a3350', '#fffaf0', '#e8394f', '#ffd23f', '#8a8296', '#2f7fd6', '#fff0a0', '#5a4632'], grid: p.g };
+}
+
+const pictures = [
+  heart, sun, mushroom, flower, cactus, fish(), house(), cat(), tree(), dog(),
+  strawberry(), ladybug(), sailboat(), cupcake(), rainbow(), balloon(), snail(), owl(), turtle(), moon(),
+  bunny(), whale(), teacup(), penguin(), lighthouse(),
+];
 
 /** Sizes of same-color areas (cells touching in 8 directions, like the game). */
 function groupSizes(grid) {

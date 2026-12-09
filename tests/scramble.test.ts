@@ -19,9 +19,7 @@ describe('scramble', () => {
       for (const v of a) x = Math.imul(x ^ (v + 1), 16777619) >>> 0;
       return x;
     };
-    expect(LEVELS.map((_, i) => hash(getLevel(i).start))).toEqual([
-      2214173651, 2831770861, 3926772318, 1830517387, 2736173811, 1281153242, 2976012742, 3186262206, 1664147656, 385444540,
-    ]);
+    expect(Object.fromEntries(LEVELS.map((l, i) => [l.picture.id, hash(getLevel(i).start)]))).toEqual(LAYOUTS);
   });
 
   it('is the same for the same seed', () => {
@@ -30,7 +28,7 @@ describe('scramble', () => {
   });
 
   it('keeps most gems in patches (looks like the picture, recolored)', () => {
-    const { board, start } = getLevel(7); // the cat
+    const { board, start } = getLevel(LEVELS.findIndex((l) => l.picture.id === 'cat'));
     let same = 0;
     let pairs = 0;
     for (let c = 0; c < start.length; c++) {
@@ -76,3 +74,32 @@ describe('pictures', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+/** Each level's starting layout, fingerprinted (see the layout test). */
+const LAYOUTS: Record<string, number> = {
+  heart: 2214173651,
+  cactus: 2736173811,
+  sun: 2831770861,
+  flower: 1830517387,
+  mushroom: 3926772318,
+  fish: 1281153242,
+  strawberry: 3654590112,
+  rainbow: 2776827457,
+  house: 2976012742,
+  sailboat: 1980530898,
+  snail: 537978103,
+  ladybug: 4076925694,
+  turtle: 2988187423,
+  teacup: 2634296675,
+  whale: 2433246119,
+  balloon: 2071885019,
+  moon: 3110715057,
+  lighthouse: 669848959,
+  cupcake: 693518399,
+  penguin: 1697805421,
+  bunny: 3506540687,
+  cat: 3186262206,
+  owl: 3371521068,
+  dog: 385444540,
+  tree: 1664147656,
+};
