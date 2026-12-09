@@ -29,6 +29,12 @@ export function isSolved(board: Board, state: PuzzleState): boolean {
   return true;
 }
 
+/** True when every cell that needs `color` holds its gem. */
+export function isColorDone(board: Board, state: PuzzleState, color: number): boolean {
+  for (let c = 0; c < board.target.length; c++) if (board.target[c] === color && state.gems[c] !== color) return false;
+  return true;
+}
+
 export function solvedCount(board: Board, state: PuzzleState): number {
   let n = 0;
   for (let c = 0; c < board.target.length; c++) if (isLocked(board, state, c)) n++;
@@ -106,7 +112,7 @@ export function drop(board: Board, state: PuzzleState, sel: Selection, cell: num
   }
   state.history.push(move);
   state.moves++;
-  return { type: 'drop', color: sel.color, from: movers, to: region.slice(0, k), left: from.slice(k), solved: isSolved(board, state) };
+  return { type: 'drop', color: sel.color, from: movers, to: region.slice(0, k), left: from.slice(k), colorDone: isColorDone(board, state, sel.color), solved: isSolved(board, state) };
 }
 
 /** Park lifted board gems in the tray, as many as fit. Returns null if none fit. */

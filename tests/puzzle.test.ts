@@ -66,6 +66,7 @@ describe('dropping', () => {
     expect(e.type === 'drop' && e.to).toEqual([2, 1, 3, 0]);
     expect(rows(board, s.gems)).toEqual(['0000', '____']);
     expect(e.type === 'drop' && e.solved).toBe(false);
+    expect(e.type === 'drop' && e.colorDone).toBe(true); // every 0 cell is filled
   });
 
   it('fills empty cells that touch only diagonally', () => {
@@ -84,6 +85,7 @@ describe('dropping', () => {
     const e = drop(board, s, sel, 0)!;
     expect(e.left).toEqual([]);
     expect(leftover(e)).toBeNull();
+    expect(e.type === 'drop' && e.colorDone).toBe(false); // the bottom-right 0 cells are still empty
     expect(rows(board, s.gems)).toEqual(['00__', '1111']);
   });
 
@@ -93,6 +95,7 @@ describe('dropping', () => {
     const sel = lift(board, s, 1)!; // three 0s on 1 cells: 1,2,3
     const e = drop(board, s, sel, 0)!;
     expect(e.type === 'drop' && e.from).toEqual([{ kind: 'cell', cell: 1 }]);
+    expect(e.type === 'drop' && e.colorDone).toBe(true); // the only 0 cell
     expect(e.left).toEqual([
       { kind: 'cell', cell: 2 },
       { kind: 'cell', cell: 3 },

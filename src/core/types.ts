@@ -61,6 +61,8 @@ export type PuzzleEvent =
       to: number[];
       /** Lifted gems that did not fit. They stay lifted (see `leftover`). */
       left: Origin[];
+      /** True when this move put the last gem of its color in place. */
+      colorDone: boolean;
       /** True when this move finished the picture. */
       solved: boolean;
     }

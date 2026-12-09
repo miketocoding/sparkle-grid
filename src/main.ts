@@ -5,7 +5,7 @@ import { getLevel, LEVELS, type Level } from './levels/catalog.ts';
 import { GameView } from './render/view.ts';
 import { computeScale, W } from './render/layout.ts';
 import { PointerInput } from './input/pointer.ts';
-import { chime, completeChime, isMuted, setMuted, unlockAudio } from './audio/chimes.ts';
+import { chime, colorDoneChime, completeChime, isMuted, setMuted, unlockAudio } from './audio/chimes.ts';
 import { loadSave, writeSave } from './storage/save.ts';
 import { drawThumb, type CardStatus } from './ui/gallery.ts';
 
@@ -34,6 +34,7 @@ let scale = 1;
 
 const view = new GameView(canvas, {
   onLand: (step) => chime(step),
+  onColorDone: () => colorDoneChime(),
   onRevealDone: () => showComplete(),
   onZoom: (fit) => (fitBtn.hidden = fit),
 });

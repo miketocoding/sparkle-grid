@@ -10,6 +10,8 @@ import { computeLayout, inRect, TRAY_COLS, W, type Layout } from './layout.ts';
 export interface ViewHooks {
   /** A gem landed in the picture; step counts up through one move's gems. */
   onLand(step: number): void;
+  /** The last gem of a color just landed (not on the picture's final move). */
+  onColorDone(): void;
   onRevealDone(): void;
   /** The camera changed; `fit` is true when the whole picture is in view. */
   onZoom(fit: boolean): void;
@@ -76,7 +78,10 @@ export class GameView {
   private particles: Particle[] = [];
   private timers: { at: number; fn: (now: number) => void }[] = [];
   private reveal: { t0: number; dur: number; done: boolean } | null = null;
-  private hint: { text: string; t0: number } | null = null;
+  private hint: { text: string; t0: number; color?: number } | null = null;
+  /** Color-complete ripples: each cell of the color pops in turn, nearest the last gem first. */
+  private waves: { color: number; t0: number; cells: number[]; delays: number[]; sparkled: Set<number> }[] = [];
+  private revealAt = 0;
   private fadeIn = 0;
 
   private raf = 0;
@@ -127,7 +132,9 @@ export class GameView {
     this.bounces.clear();
     this.particles = [];
     this.timers = [];
+    this.waves = [];
     this.reveal = null;
+    this.revealAt = 0;
     this.setSelection(null);
     this.layerValid = false;
     this.request();
@@ -153,7 +160,7 @@ export class GameView {
 
   /** True during the end-of-level reveal, when taps are ignored. */
   get revealing(): boolean {
-    return !!this.reveal || this.timers.length > 0;
+    return !!this.reveal || this.revealAt > 0;
   }
 
   /** Land every gem still in the air at once, before the next move starts. */
@@ -274,7 +281,13 @@ export class GameView {
       } else this.pendingSlots.add(to.slot);
       lastLand = Math.max(lastLand, f.start + f.dur);
     });
-    if (e.type === 'drop' && e.solved) this.at(lastLand + 250, (t) => this.startReveal(t));
+    if (e.type === 'drop' && e.solved) {
+      this.revealAt = lastLand + 250;
+      this.at(this.revealAt, (t) => this.startReveal(t));
+    } else if (e.type === 'drop' && e.colorDone) {
+      const from = e.to[e.to.length - 1];
+      this.at(lastLand + 60, (t) => this.startWave(e.color, from, t));
+    }
     this.request();
   }
 
@@ -306,7 +319,62 @@ export class GameView {
     this.timers.push({ at: time, fn });
   }
 
+  private startWave(color: number, from: number, now: number) {
+    this.hooks.onColorDone();
+    this.hint = { text: 'Color complete!', t0: now, color };
+    if (this.reduced) return;
+    const { board } = this;
+    const fx = from % board.w;
+    const fy = Math.floor(from / board.w);
+    const cells: number[] = [];
+    const dist: number[] = [];
+    for (let c = 0; c < board.target.length; c++) {
+      if (board.target[c] !== color) continue;
+      cells.push(c);
+      dist.push(Math.hypot((c % board.w) - fx, Math.floor(c / board.w) - fy));
+    }
+    // The ripple crosses the whole color in at most 0.7 s.
+    const step = Math.min(45, 700 / Math.max(1, ...dist));
+    this.waves.push({ color, t0: now, cells, delays: dist.map((d) => d * step), sparkled: new Set() });
+  }
+
+  private drawWaves(now: number): boolean {
+    if (!this.waves.length) return false;
+    const { ctx } = this;
+    const pal = this.board.palette;
+    const cs = this.camera.cell;
+    const v = this.camera.visibleCells();
+    const DUR = 520;
+    this.waves = this.waves.filter((w) => now - w.t0 < Math.max(...w.delays) + DUR);
+    for (const w of this.waves) {
+      const img = sprite('bead', pal[w.color], cs * SNUG * 1.3 * this.k);
+      w.cells.forEach((cell, i) => {
+        const t = (now - w.t0 - w.delays[i]) / DUR;
+        if (t <= 0 || t >= 1) return;
+        const x = cell % this.board.w;
+        const y = Math.floor(cell / this.board.w);
+        if (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1) return;
+        const p = this.cellPos(cell);
+        const pop = Math.sin(Math.PI * t);
+        // A soft glow behind, then the bead swells up and settles back.
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cs * 0.75);
+        g.addColorStop(0, `rgba(255,255,255,${0.75 * pop})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(p.x - cs, p.y - cs, cs * 2, cs * 2);
+        const d = cs * SNUG * (1 + 0.3 * pop);
+        ctx.drawImage(img, p.x - d / 2, p.y - d / 2, d, d);
+        if (t > 0.3 && i % 3 === 0 && !w.sparkled.has(cell)) {
+          w.sparkled.add(cell);
+          this.burst(p.x, p.y, 2, '#fff6c9', 0.6);
+        }
+      });
+    }
+    return this.waves.length > 0;
+  }
+
   private startReveal(now: number) {
+    this.revealAt = 0;
     if (this.reduced) {
       this.reveal = { t0: now, dur: 300, done: false };
       return;
@@ -450,6 +518,8 @@ export class GameView {
       ctx.drawImage(sprite('bead', pal[g], d * this.k), p.x - d / 2, p.y - d / 2, d, d);
     }
 
+    busy = this.drawWaves(now) || busy;
+
     // Lifted gems hover above their cells with a soft shadow.
     if (this.sel?.source === 'board') {
       const cs = this.camera.cell;
@@ -521,12 +591,27 @@ export class GameView {
     const y = layout.label.y + layout.label.h / 2;
     ctx.textBaseline = 'middle';
     if (this.hint) {
-      const t = (now - this.hint.t0) / 1600;
+      const color = this.hint.color;
+      const t = (now - this.hint.t0) / (color === undefined ? 1600 : 2000);
       if (t < 1) {
-        ctx.fillStyle = `rgba(214,70,130,${Math.min(1, (1 - t) * 4)})`;
+        const a = Math.min(1, (1 - t) * 4);
         ctx.font = `700 16px ${FONT}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(this.hint.text, layout.label.x + layout.label.w / 2, y);
+        const mid = layout.label.x + layout.label.w / 2;
+        if (color === undefined) {
+          ctx.fillStyle = `rgba(214,70,130,${a})`;
+          ctx.textAlign = 'center';
+          ctx.fillText(this.hint.text, mid, y);
+        } else {
+          // The finished color's bead, popping in, then the message.
+          const d = 22 * (1 + 0.3 * Math.sin(Math.PI * Math.min(1, t * 5)));
+          const left = mid - (ctx.measureText(this.hint.text).width + 30) / 2;
+          ctx.globalAlpha = a;
+          ctx.drawImage(sprite('bead', this.board.palette[color], d * this.k), left + 11 - d / 2, y - d / 2, d, d);
+          ctx.fillStyle = '#8a4fd0';
+          ctx.textAlign = 'left';
+          ctx.fillText(this.hint.text, left + 30, y);
+          ctx.globalAlpha = 1;
+        }
         return true;
       }
       this.hint = null;
