@@ -16,6 +16,8 @@ export interface SaveData {
   muted: boolean;
   /** Day or night, once the player picks one; until then the system setting decides. */
   theme?: ThemeName;
+  /** Testing aid: every level can be opened without finishing the one before. */
+  unlockAll?: boolean;
   gen: number;
 }
 

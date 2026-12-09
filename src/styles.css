@@ -222,6 +222,25 @@ button {
   gap: 8px;
 }
 
+.unlock-note {
+  margin: 0 16px 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.unlock-note button {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+
 .cards {
   flex: 1;
   overflow-y: auto;

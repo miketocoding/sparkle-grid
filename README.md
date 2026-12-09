@@ -55,6 +55,10 @@ Because gem and cell counts match, a level can never get stuck. With k gems in t
 
 One rule limits pictures: no color may cover more than half the picture, or there are not enough other cells to hide all its gems in.
 
+### Testing any level
+
+Levels normally unlock one after another. To open them all on a device, tap the **Sparkle Grid** title in the gallery 5 times quickly. A note at the top of the gallery shows while it's on; tap **Turn off** there, or tap the title 5 times again. It's saved on that device only and never touches finished levels.
+
 ### Adding a picture
 
 1. Open `dev.html` (http://localhost:5173/dev.html, or `/dev.html` on your deployed site).

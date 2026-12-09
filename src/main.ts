@@ -280,7 +280,7 @@ function statusOf(i: number): CardStatus {
   const id = LEVELS[i].picture.id;
   if (save.completed.includes(id)) return 'done';
   if (save.progress[id]) return 'progress';
-  const unlocked = i === 0 || save.completed.includes(LEVELS[i - 1].picture.id);
+  const unlocked = i === 0 || !!save.unlockAll || save.completed.includes(LEVELS[i - 1].picture.id);
   return unlocked ? 'open' : 'locked';
 }
 
@@ -293,6 +293,7 @@ function placedCells(i: number): boolean[] | undefined {
 }
 
 function renderGallery() {
+  ($('#unlock-note') as HTMLElement).hidden = !save.unlockAll;
   cards.textContent = '';
   const px = Math.round(170 * scale * Math.min(3, window.devicePixelRatio || 1));
   LEVELS.forEach((lvl, i) => {
@@ -331,6 +332,27 @@ function renderGallery() {
     cards.append(btn);
   });
 }
+
+// ---- testing: open every level ------------------------------------------------------
+// Tap the gallery title 5 times quickly to turn it on or off. Saved on this
+// device only.
+
+function setUnlockAll(on: boolean) {
+  save.unlockAll = on || undefined;
+  persist(true);
+  if (!gallery.hidden) renderGallery();
+}
+
+let titleTaps: number[] = [];
+$('.gal-head h1').addEventListener('click', () => {
+  const now = performance.now();
+  titleTaps = [...titleTaps.filter((t) => now - t < 2500), now];
+  if (titleTaps.length >= 5) {
+    titleTaps = [];
+    setUnlockAll(!save.unlockAll);
+  }
+});
+$('#unlock-off').addEventListener('click', () => setUnlockAll(false));
 
 function showGallery() {
   levelIndex = -1;
