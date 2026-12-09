@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <title>Sparkle Grid · Level Maker</title>
+    <style>
+      :root {
+        --ink: #4b3d66;
+        --soft: #7a6a96;
+        font-family: ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 16px;
+        color: var(--ink);
+      }
+      body {
+        margin: 0;
+        background: linear-gradient(170deg, #f7f0fd, #fdeff4);
+        min-height: 100vh;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) 1fr;
+        gap: 16px;
+        padding: 16px;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      section {
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 18px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 8px;
+        color: var(--soft);
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        margin: 0 10px 8px 0;
+      }
+      input[type='number'] {
+        width: 64px;
+      }
+      input,
+      button,
+      textarea {
+        font: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 8px 12px;
+        background: #efe6fb;
+        color: var(--ink);
+        cursor: pointer;
+        margin: 0 6px 6px 0;
+      }
+      button.on,
+      button.primary {
+        background: linear-gradient(135deg, #ff9cc2, #b69cff);
+        color: #fff;
+      }
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .sw {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 3px solid transparent;
+        padding: 0;
+        margin: 0;
+      }
+      .sw.on {
+        border-color: var(--ink);
+      }
+      .sw span {
+        position: absolute;
+        right: 2px;
+        bottom: 0;
+        font-size: 12px;
+        color: #fff;
+        text-shadow: 0 0 2px #000;
+      }
+      #grid {
+        display: block;
+        max-width: 100%;
+        touch-action: none;
+        background: #fff;
+        border-radius: 12px;
+        cursor: crosshair;
+      }
+      textarea {
+        width: 100%;
+        height: 160px;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12px;
+      }
+      #stats {
+        white-space: pre-wrap;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 13px;
+        margin: 6px 0 0;
+      }
+      .hint {
+        color: var(--soft);
+        font-size: 14px;
+        margin: 4px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>Level Maker</h1>
+        <p class="hint">Paint a picture or load a small PNG, then export level JSON for <code>src/levels/pictures/</code>.</p>
+
+        <section>
+          <h2>Picture</h2>
+          <label>Name <input id="name" value="New Picture" size="14" /></label>
+          <label>Id <input id="pid" value="new-picture" size="12" /></label><br />
+          <label>W <input id="w" type="number" min="4" max="48" value="16" /></label>
+          <label>H <input id="h" type="number" min="4" max="48" value="16" /></label>
+          <button id="resize">Resize</button>
+          <button id="clear">Clear</button>
+        </section>
+
+        <section>
+          <h2>Palette (each color = one gem shape)</h2>
+          <div class="swatches" id="swatches"></div>
+          <p id="colorwarn" class="hint" style="color: #c0395a"></p>
+          <p>
+            <button id="add">+ Color</button>
+            <button id="remove">Remove selected</button>
+            <input id="edit" type="color" aria-label="Edit selected color" />
+          </p>
+          <div>
+            <button id="t-paint" class="on">Paint</button>
+            <button id="t-fill">Fill</button>
+            <button id="t-erase">Erase</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>From PNG</h2>
+          <input id="file" type="file" accept="image/png,image/*" /><br /><br />
+          <label>Max size <input id="max" type="number" min="8" max="48" value="32" /></label>
+          <label>Colors <input id="k" type="number" min="2" max="16" value="8" /></label><br />
+          <label><input id="nearest" type="checkbox" checked /> Pixel art (nearest)</label>
+          <button id="quant" class="primary">Quantize</button>
+        </section>
+
+        <section>
+          <h2>Check level</h2>
+          <p>Checks the rules a picture must meet and shows the scrambled start on the grid. Paint again to go back.</p>
+          <button id="gen" class="primary">Check &amp; preview start</button>
+          <div id="stats"></div>
+        </section>
+
+        <section>
+          <h2>JSON</h2>
+          <button id="export" class="primary">Export</button>
+          <button id="download">Download</button>
+          <button id="copy">Copy</button>
+          <button id="import">Import from box</button>
+          <textarea id="json" spellcheck="false"></textarea>
+        </section>
+      </div>
+      <div>
+        <section>
+          <canvas id="grid"></canvas>
+          <p class="hint">Drag to paint. Empty cells are not part of the picture.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./src/dev/devtool.ts"></script>
+  </body>
+</html>

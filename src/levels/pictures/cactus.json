@@ -1,0 +1,17 @@
+{"id":"cactus","name":"Cactus","palette":["#3fa34d","#d4f5a0","#ff4fa0","#c8552e","#ffcf5a"],"grid":[
+    [null,null,null,null,null,null,null,2,2,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,0,2,2,0,null,null,null,null,null,null],
+    [null,null,null,null,null,null,0,1,0,0,null,null,null,null,null,null],
+    [null,null,null,null,null,null,0,1,0,0,null,null,null,null,null,null],
+    [null,null,0,0,null,null,0,1,0,0,null,null,null,null,null,null],
+    [null,null,0,1,null,null,0,1,0,0,null,null,0,0,null,null],
+    [null,null,0,1,null,null,0,1,0,0,null,null,0,1,null,null],
+    [null,null,0,1,0,0,0,1,0,0,null,null,0,1,null,null],
+    [null,null,null,0,0,0,0,1,0,0,0,0,0,1,null,null],
+    [null,null,null,null,null,null,0,1,0,0,null,null,null,null,null,null],
+    [null,null,null,null,null,null,0,1,0,0,null,null,null,null,null,null],
+    [null,null,null,4,4,4,4,4,4,4,4,4,4,null,null,null],
+    [null,null,null,null,3,3,3,3,3,3,3,3,null,null,null,null],
+    [null,null,null,null,3,3,3,3,3,3,3,3,null,null,null,null],
+    [null,null,null,null,null,3,3,3,3,3,3,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]]}

@@ -1,0 +1,17 @@
+{"id":"flower","name":"Flower","palette":["#ff7eb6","#ffe14d","#ff7a1a","#5cc26a","#1d7f8c"],"grid":[
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,0,0,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,0,0,0,0,null,null,null,null,null,null],
+    [null,null,0,0,0,1,1,1,1,1,1,0,0,0,null,null],
+    [null,0,0,0,0,1,1,2,2,1,1,0,0,0,0,null],
+    [null,0,0,0,0,1,2,2,2,2,1,0,0,0,0,null],
+    [null,0,0,0,0,1,2,2,2,2,1,0,0,0,0,null],
+    [null,0,0,0,0,1,1,2,2,1,1,0,0,0,0,null],
+    [null,null,0,0,0,1,1,1,1,1,1,0,0,0,null,null],
+    [null,null,null,null,null,null,0,0,0,0,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,0,0,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,3,3,null,null,null,null,null,null,null],
+    [null,null,4,4,null,null,null,3,3,null,null,null,4,4,null,null],
+    [null,null,null,4,4,4,null,3,3,null,4,4,4,null,null,null],
+    [null,null,null,null,4,4,4,3,3,4,4,4,null,null,null,null],
+    [null,null,null,null,null,null,null,3,3,null,null,null,null,null,null,null]]}
