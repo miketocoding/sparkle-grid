@@ -3,6 +3,7 @@
 
 import { GENERATOR_VERSION } from '../core/constants.ts';
 import type { SerializedPuzzle } from '../core/puzzle.ts';
+import type { ThemeName } from '../render/theme.ts';
 
 const KEY = 'sparkle-grid/v1';
 
@@ -13,6 +14,8 @@ export interface SaveData {
   /** Level index to resume on launch, or -1 for the gallery. */
   current: number;
   muted: boolean;
+  /** Day or night, once the player picks one; until then the system setting decides. */
+  theme?: ThemeName;
   gen: number;
 }
 

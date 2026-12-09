@@ -1,3 +1,5 @@
+import { onThemeChange, theme } from './theme.ts';
+
 // Round glossy beads and colored cell squares, drawn in code and cached as
 // small sprites per color and size.
 
@@ -14,8 +16,8 @@ export function mix(hex: string, to: [number, number, number], t: number, alpha 
 
 export const WHITE: [number, number, number] = [255, 255, 255];
 export const INK: [number, number, number] = [40, 24, 60];
-/** The picture panel's color. Cell colors lean a little toward it, to keep contrast gentle. */
-export const PANEL_RGB: [number, number, number] = [240, 234, 246];
+// Cell colors lean a little toward the panel color, to keep contrast gentle.
+const panel = () => theme().panel;
 
 /** Bead diameter as a share of the cell. The cell's color shows around it. */
 export const BEAD = 0.7;
@@ -31,13 +33,14 @@ export function drawBead(ctx: CanvasRenderingContext2D, color: string, cx: numbe
     return;
   }
   // Contact shadow.
-  ctx.fillStyle = 'rgba(40,20,60,0.16)';
+  const th = theme();
+  ctx.fillStyle = `rgba(${th.shadow},${th.name === 'night' ? 0.3 : 0.16})`;
   ctx.beginPath();
   ctx.ellipse(cx, cy + r * 0.12, r, r * 0.98, 0, 0, Math.PI * 2);
   ctx.fill();
   // Body: lit from the top left.
   const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-  g.addColorStop(0, mix(color, WHITE, 0.35));
+  g.addColorStop(0, mix(color, WHITE, 0.35 * th.shine));
   g.addColorStop(0.55, color);
   g.addColorStop(1, mix(color, INK, 0.22));
   ctx.fillStyle = g;
@@ -50,7 +53,7 @@ export function drawBead(ctx: CanvasRenderingContext2D, color: string, cx: numbe
     ctx.stroke();
   }
   // Specular highlight.
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillStyle = `rgba(255,255,255,${0.55 * th.shine})`;
   ctx.beginPath();
   ctx.ellipse(cx - r * 0.32, cy - r * 0.38, r * 0.3, r * 0.17, -0.6, 0, Math.PI * 2);
   ctx.fill();
@@ -59,7 +62,7 @@ export function drawBead(ctx: CanvasRenderingContext2D, color: string, cx: numbe
 /** The colored square of a cell: the color a gem must have to belong here. */
 export function drawCellSquare(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, s: number) {
   const inset = s * 0.025;
-  ctx.fillStyle = mix(color, PANEL_RGB, 0.14);
+  ctx.fillStyle = mix(color, panel(), 0.14);
   ctx.beginPath();
   ctx.roundRect(cx - s / 2 + inset, cy - s / 2 + inset, s - inset * 2, s - inset * 2, s * 0.16);
   ctx.fill();
@@ -77,18 +80,18 @@ export function drawCellSquare(ctx: CanvasRenderingContext2D, color: string, cx:
  */
 export function drawEmptyCell(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, s: number) {
   const inset = s * 0.025;
-  ctx.fillStyle = mix(color, PANEL_RGB, 0.62);
+  ctx.fillStyle = mix(color, panel(), 0.62);
   ctx.beginPath();
   ctx.roundRect(cx - s / 2 + inset, cy - s / 2 + inset, s - inset * 2, s - inset * 2, s * 0.16);
   ctx.fill();
   if (s >= 10) {
-    ctx.strokeStyle = mix(color, PANEL_RGB, 0.3, 0.7);
+    ctx.strokeStyle = mix(color, panel(), 0.3, 0.7);
     ctx.lineWidth = Math.max(1, s * 0.05);
     ctx.stroke();
   }
   // The hole: a ring in the cell's full color around a slightly recessed center.
   const r = s * BEAD * 0.42;
-  ctx.fillStyle = mix(color, PANEL_RGB, 0.78);
+  ctx.fillStyle = mix(color, panel(), 0.78);
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
@@ -113,6 +116,8 @@ export function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
 
 const LADDER = [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192];
 const cache = new Map<string, HTMLCanvasElement>();
+// Sprites bake in theme colors; start over when it changes.
+onThemeChange(() => cache.clear());
 
 function ladder(px: number): number {
   for (const s of LADDER) if (s >= px) return s;

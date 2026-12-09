@@ -13,6 +13,7 @@ It is a static site with no backend, accounts, ads, analytics, cookies or third-
 - Gems in their right cell lock in place. Tapping a locked gem or a cell of the wrong color does nothing.
 - To put lifted gems back where they came from, tap them again or tap a different group.
 - Undo is unlimited, and Restart starts the picture over.
+- The moon button switches to **night mode** for playing in bed with the lights low: dark, warm colors, softer shine and quieter chimes. The sun button switches back. Until you choose, the game follows your phone's dark mode setting.
 - Pinch to zoom the picture, drag to pan, and tap the corner button to fit it again. On desktop, use the mouse wheel.
 
 ## Develop
@@ -36,7 +37,7 @@ src/core/       game rules: pure TypeScript, no DOM, fully unit-tested
   puzzle.ts     lift, drop, tray, undo, save format
   scramble.ts   the starting layout: the same picture in the wrong colors
   board.ts      picture to board, connected regions
-src/render/     canvas drawing (one canvas), camera (zoom/pan), bead sprites
+src/render/     canvas drawing (one canvas), camera (zoom/pan), bead sprites, day/night themes
 src/input/      Pointer Events: taps, pinch, pan, wheel zoom
 src/audio/      Web Audio chimes (synthesized, no files)
 src/storage/    localStorage save/load

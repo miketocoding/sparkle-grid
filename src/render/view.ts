@@ -5,6 +5,7 @@ import { TRAY_SIZE } from '../core/constants.ts';
 import type { Board, Origin, PuzzleEvent, PuzzleState, Selection } from '../core/types.ts';
 import { Camera } from './camera.ts';
 import { BEAD, sparkle, sprite } from './gems.ts';
+import { onThemeChange, theme } from './theme.ts';
 import { computeLayout, inRect, TRAY_COLS, W, type Layout } from './layout.ts';
 
 export interface ViewHooks {
@@ -48,7 +49,6 @@ const BOUNCE_MS = 240;
 const LIFT_MS = 140;
 /** A gem sitting in its right cell is drawn a little bigger: snug and done. */
 const SNUG = 0.8;
-const PANEL = 'rgb(240,234,246)';
 const FONT = 'ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export class GameView {
@@ -84,6 +84,8 @@ export class GameView {
   private revealAt = 0;
   private fadeIn = 0;
 
+  private palCache: string[] = [];
+  private palKey = '';
   private raf = 0;
   private paused = false;
   reduced = false;
@@ -92,6 +94,11 @@ export class GameView {
     this.canvas = canvas;
     this.hooks = hooks;
     this.ctx = canvas.getContext('2d')!;
+    onThemeChange(() => {
+      this.palKey = '';
+      this.layerValid = false;
+      this.request();
+    });
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     this.reduced = mq.matches;
     mq.addEventListener?.('change', () => (this.reduced = mq.matches));
@@ -201,6 +208,16 @@ export class GameView {
       this.setSelection(null);
       for (const cell of sel.cells) this.addSettle(cell, lift, now);
     } else this.setSelection(null);
+  }
+
+  /** The picture's colors as drawn in the current theme. */
+  private get pal(): string[] {
+    const key = theme().name + this.board.palette.join();
+    if (key !== this.palKey) {
+      this.palKey = key;
+      this.palCache = this.board.palette.map((c) => theme().tint(c));
+    }
+    return this.palCache;
   }
 
   // ---- geometry ------------------------------------------------------------------------
@@ -341,7 +358,7 @@ export class GameView {
   private drawWaves(now: number): boolean {
     if (!this.waves.length) return false;
     const { ctx } = this;
-    const pal = this.board.palette;
+    const pal = this.pal;
     const cs = this.camera.cell;
     const v = this.camera.visibleCells();
     const DUR = 520;
@@ -358,7 +375,7 @@ export class GameView {
         const pop = Math.sin(Math.PI * t);
         // A soft glow behind, then the bead swells up and settles back.
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cs * 0.75);
-        g.addColorStop(0, `rgba(255,255,255,${0.75 * pop})`);
+        g.addColorStop(0, `rgba(255,255,255,${0.75 * pop * theme().glow})`);
         g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
         ctx.fillRect(p.x - cs, p.y - cs, cs * 2, cs * 2);
@@ -366,7 +383,7 @@ export class GameView {
         ctx.drawImage(img, p.x - d / 2, p.y - d / 2, d, d);
         if (t > 0.3 && i % 3 === 0 && !w.sparkled.has(cell)) {
           w.sparkled.add(cell);
-          this.burst(p.x, p.y, 2, '#fff6c9', 0.6);
+          this.burst(p.x, p.y, 2, undefined, 0.6);
         }
       });
     }
@@ -388,7 +405,7 @@ export class GameView {
     this.request();
   }
 
-  private burst(x: number, y: number, n: number, color = '#fff6c9', speed = 1) {
+  private burst(x: number, y: number, n: number, color = theme().spark, speed = 1) {
     if (this.reduced) return;
     const now = performance.now();
     for (let i = 0; i < n; i++) {
@@ -449,7 +466,7 @@ export class GameView {
     if (t < 0) return;
     const cs = this.camera.cell;
     const p = this.cellPos(cell);
-    const pal = this.board.palette;
+    const pal = this.pal;
     if (!this.showsGem(cell)) {
       ctx.drawImage(sprite('empty', pal[t], cs * this.k), p.x - cs / 2, p.y - cs / 2, cs, cs);
       return;
@@ -491,7 +508,7 @@ export class GameView {
     let busy = false;
     ctx.beginPath();
     ctx.roundRect(pic.x, pic.y, pic.w, pic.h, 18);
-    ctx.fillStyle = PANEL;
+    ctx.fillStyle = theme().panelCss;
     ctx.fill();
 
     if (!this.layerValid) this.renderLayer();
@@ -501,7 +518,7 @@ export class GameView {
     ctx.clip();
     ctx.drawImage(this.layer, pic.x, pic.y, pic.w, pic.h);
 
-    const pal = this.board.palette;
+    const pal = this.pal;
     for (const [cell, t0] of this.bounces) {
       const t = (now - t0) / BOUNCE_MS;
       if (t >= 1) {
@@ -526,7 +543,7 @@ export class GameView {
       const lift = this.liftedOffset(now);
       const d = cs * BEAD * (1 + 0.12 * amt);
       const img = sprite('bead', pal[this.sel.color], d * this.k);
-      ctx.fillStyle = 'rgba(40,20,60,0.25)';
+      ctx.fillStyle = `rgba(${theme().shadow},0.25)`;
       for (const cell of this.sel.cells) {
         const p = this.cellPos(cell);
         ctx.beginPath();
@@ -569,7 +586,7 @@ export class GameView {
         if (board.target[y * board.w + x] < 0) continue;
         const b = Math.max(0, 1 - Math.abs(front - (x + y) / (board.w + board.h)) * 7);
         if (b <= 0) continue;
-        ctx.fillStyle = `rgba(255,255,255,${b * 0.55})`;
+        ctx.fillStyle = `rgba(255,255,255,${b * 0.55 * theme().glow})`;
         const p = this.camera.toScreen(x + 0.5, y + 0.5);
         ctx.fillRect(p.x - cs / 2, p.y - cs / 2, cs, cs);
       }
@@ -597,7 +614,7 @@ export class GameView {
         ctx.font = `700 16px ${FONT}`;
         const mid = layout.label.x + layout.label.w / 2;
         if (color === undefined) {
-          ctx.fillStyle = `rgba(214,70,130,${a})`;
+          ctx.fillStyle = `rgba(${theme().hint},${a})`;
           ctx.textAlign = 'center';
           ctx.fillText(this.hint.text, mid, y);
         } else {
@@ -605,8 +622,8 @@ export class GameView {
           const d = 22 * (1 + 0.3 * Math.sin(Math.PI * Math.min(1, t * 5)));
           const left = mid - (ctx.measureText(this.hint.text).width + 30) / 2;
           ctx.globalAlpha = a;
-          ctx.drawImage(sprite('bead', this.board.palette[color], d * this.k), left + 11 - d / 2, y - d / 2, d, d);
-          ctx.fillStyle = '#8a4fd0';
+          ctx.drawImage(sprite('bead', this.pal[color], d * this.k), left + 11 - d / 2, y - d / 2, d, d);
+          ctx.fillStyle = theme().cheer;
           ctx.textAlign = 'left';
           ctx.fillText(this.hint.text, left + 30, y);
           ctx.globalAlpha = 1;
@@ -617,7 +634,7 @@ export class GameView {
     }
     let placed = 0;
     for (let c = 0; c < board.target.length; c++) if (board.target[c] >= 0 && state.gems[c] === board.target[c]) placed++;
-    ctx.fillStyle = '#7a6a96';
+    ctx.fillStyle = theme().label;
     ctx.font = `600 16px ${FONT}`;
     ctx.textAlign = 'left';
     ctx.fillText(`Tray ${state.tray.length}/${TRAY_SIZE}`, layout.label.x + 4, y);
@@ -633,25 +650,26 @@ export class GameView {
     const target = this.sel?.source === 'board';
     ctx.beginPath();
     ctx.roundRect(tray.x, tray.y, tray.w, tray.h, 16);
-    ctx.fillStyle = target && full ? 'rgba(255,226,236,0.85)' : target ? 'rgb(248,244,251)' : PANEL;
+    const th = theme();
+    ctx.fillStyle = target && full ? th.trayFull : target ? th.trayOpen : th.panelCss;
     ctx.fill();
     if (target && !full) {
       // Gems are lifted: the tray is a place they can go.
-      ctx.strokeStyle = 'rgba(170,130,250,0.85)';
+      ctx.strokeStyle = th.trayDash;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 5]);
       ctx.stroke();
       ctx.setLineDash([]);
     }
     const d = this.slotBead();
-    ctx.fillStyle = 'rgba(204,190,230,0.5)';
+    ctx.fillStyle = th.slot;
     for (let i = 0; i < TRAY_SIZE; i++) {
       const p = this.slotPos(i);
       ctx.beginPath();
       ctx.arc(p.x, p.y, d * 0.4, 0, Math.PI * 2);
       ctx.fill();
     }
-    const pal = this.board.palette;
+    const pal = this.pal;
     const amt = this.sel?.source === 'tray' ? this.liftAmount(now) : 0;
     state.tray.forEach((g, i) => {
       if (this.pendingSlots.has(i)) return;
@@ -659,7 +677,7 @@ export class GameView {
       const up = this.liftedSlots.has(i) ? amt : 0;
       const dd = d * (1 + 0.12 * up);
       if (up) {
-        ctx.fillStyle = 'rgba(40,20,60,0.22)';
+        ctx.fillStyle = `rgba(${th.shadow},0.22)`;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y + dd * 0.2, dd * 0.4, dd * 0.18, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -690,7 +708,7 @@ export class GameView {
       keep.push(f);
       if (t <= 0) {
         // Waiting its turn: still hovering where it was lifted.
-        ctx.drawImage(sprite('bead', this.board.palette[f.color], f.fd * this.k), f.fx - f.fd / 2, f.fy - f.fd / 2, f.fd, f.fd);
+        ctx.drawImage(sprite('bead', this.pal[f.color], f.fd * this.k), f.fx - f.fd / 2, f.fy - f.fd / 2, f.fd, f.fd);
         continue;
       }
       const e = f.settle ? 1 - (1 - t) ** 2 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -701,14 +719,14 @@ export class GameView {
       const x = (1 - e) * (1 - e) * f.fx + 2 * (1 - e) * e * cx + e * e * dest.x;
       const y = (1 - e) * (1 - e) * f.fy + 2 * (1 - e) * e * cy + e * e * dest.y;
       const d = f.fd + (dest.d - f.fd) * e;
-      ctx.drawImage(sprite('bead', this.board.palette[f.color], Math.max(d, f.fd) * this.k), x - d / 2, y - d / 2, d, d);
+      ctx.drawImage(sprite('bead', this.pal[f.color], Math.max(d, f.fd) * this.k), x - d / 2, y - d / 2, d, d);
       if (!f.settle) lead = { x, y };
     }
     // A twinkle rides the front of the stream.
     if (lead && !this.reduced) {
       const r = 5 + Math.sin(now / 50) * 1.5;
-      sparkle(ctx, lead.x, lead.y, r * 1.6, 'rgba(255,246,201,0.9)');
-      sparkle(ctx, lead.x, lead.y, r * 0.7, '#ffffff');
+      sparkle(ctx, lead.x, lead.y, r * 1.6, theme().spark);
+      sparkle(ctx, lead.x, lead.y, r * 0.7, theme().sparkCore);
     }
     this.flights = keep;
     return keep.length > 0;
@@ -723,7 +741,7 @@ export class GameView {
     this.pendingCells.delete(cell);
     if (!f.settle && !this.reduced) {
       this.bounces.set(cell, now);
-      this.burst(dest.x, dest.y, f.last ? 10 : 2, '#fff6c9', f.last ? 1 : 0.5);
+      this.burst(dest.x, dest.y, f.last ? 10 : 2, undefined, f.last ? 1 : 0.5);
     }
     this.updateCell(cell);
     if (!f.settle) this.hooks.onLand(f.step);
@@ -740,7 +758,7 @@ export class GameView {
       const y = p.y + p.vy * t + 60 * t * t;
       ctx.globalAlpha = 1 - k;
       sparkle(ctx, x, y, p.r * (1 - k * 0.5), p.color);
-      sparkle(ctx, x, y, p.r * 0.45 * (1 - k * 0.5), '#ffffff');
+      sparkle(ctx, x, y, p.r * 0.45 * (1 - k * 0.5), theme().sparkCore);
     }
     ctx.globalAlpha = 1;
     return this.particles.length > 0;

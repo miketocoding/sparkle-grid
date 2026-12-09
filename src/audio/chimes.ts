@@ -7,6 +7,8 @@ const BASE = 523.25; // C5
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = false;
+/** Master volume: softer at night. */
+let level = 0.5;
 let lastAt = 0;
 
 type WindowWithWebkit = Window & { webkitAudioContext?: typeof AudioContext };
@@ -18,7 +20,7 @@ export function unlockAudio() {
       if (!Ctor) return;
       ctx = new Ctor();
       master = ctx.createGain();
-      master.gain.value = muted ? 0 : 0.5;
+      master.gain.value = muted ? 0 : level;
       master.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') void ctx.resume();
@@ -29,7 +31,13 @@ export function unlockAudio() {
 
 export function setMuted(m: boolean) {
   muted = m;
-  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.5, ctx.currentTime, 0.02);
+  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : level, ctx.currentTime, 0.02);
+}
+
+/** Quieter chimes for night play. */
+export function setQuiet(q: boolean) {
+  level = q ? 0.28 : 0.5;
+  setMuted(muted);
 }
 
 export function isMuted() {

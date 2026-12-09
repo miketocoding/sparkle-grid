@@ -5,7 +5,8 @@ import { getLevel, LEVELS, type Level } from './levels/catalog.ts';
 import { GameView } from './render/view.ts';
 import { computeScale, W } from './render/layout.ts';
 import { PointerInput } from './input/pointer.ts';
-import { chime, colorDoneChime, completeChime, isMuted, setMuted, unlockAudio } from './audio/chimes.ts';
+import { chime, colorDoneChime, completeChime, isMuted, setMuted, setQuiet, unlockAudio } from './audio/chimes.ts';
+import { setTheme, theme, type ThemeName } from './render/theme.ts';
 import { loadSave, writeSave } from './storage/save.ts';
 import { drawThumb, type CardStatus } from './ui/gallery.ts';
 
@@ -364,6 +365,39 @@ document.querySelectorAll('.mute-btn').forEach((b) =>
   }),
 );
 
+// ---- day / night ----------------------------------------------------------------------
+
+const MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const SUN =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme(name: ThemeName) {
+  setTheme(name);
+  setQuiet(name === 'night');
+  document.documentElement.dataset.theme = name;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'night' ? '#15111f' : '#ece5f3');
+  document.querySelectorAll<HTMLButtonElement>('.night-btn').forEach((b) => {
+    const night = name === 'night';
+    b.innerHTML = night ? SUN : MOON;
+    b.setAttribute('aria-label', night ? 'Switch to day mode' : 'Switch to night mode');
+    b.setAttribute('aria-pressed', String(night));
+  });
+  if (!gallery.hidden) renderGallery();
+}
+
+document.querySelectorAll('.night-btn').forEach((b) =>
+  b.addEventListener('click', () => {
+    save.theme = theme().name === 'night' ? 'day' : 'night';
+    applyTheme(save.theme);
+    persist();
+  }),
+);
+// Until the player picks, follow the phone's own dark mode.
+systemDark.addEventListener?.('change', () => {
+  if (!save.theme) applyTheme(systemDark.matches ? 'night' : 'day');
+});
+
 // ---- browser behaviour -------------------------------------------------------------
 
 // Audio may only start after a user gesture (iOS Safari, Android Chrome).
@@ -383,6 +417,7 @@ document.addEventListener(
 // ---- start -----------------------------------------------------------------------
 
 renderMute();
+applyTheme(save.theme ?? (systemDark.matches ? 'night' : 'day'));
 layoutStage();
 if (save.current >= 0 && save.current < LEVELS.length && statusOf(save.current) !== 'locked') openLevel(save.current);
 else showGallery();
