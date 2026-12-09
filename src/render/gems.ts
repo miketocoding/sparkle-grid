@@ -14,6 +14,8 @@ export function mix(hex: string, to: [number, number, number], t: number, alpha 
 
 export const WHITE: [number, number, number] = [255, 255, 255];
 export const INK: [number, number, number] = [40, 24, 60];
+/** The picture panel's color. Cell colors lean a little toward it, to keep contrast gentle. */
+export const PANEL_RGB: [number, number, number] = [240, 234, 246];
 
 /** Bead diameter as a share of the cell. The cell's color shows around it. */
 export const BEAD = 0.7;
@@ -29,26 +31,26 @@ export function drawBead(ctx: CanvasRenderingContext2D, color: string, cx: numbe
     return;
   }
   // Contact shadow.
-  ctx.fillStyle = 'rgba(40,20,60,0.22)';
+  ctx.fillStyle = 'rgba(40,20,60,0.16)';
   ctx.beginPath();
   ctx.ellipse(cx, cy + r * 0.12, r, r * 0.98, 0, 0, Math.PI * 2);
   ctx.fill();
   // Body: lit from the top left.
   const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-  g.addColorStop(0, mix(color, WHITE, 0.45));
+  g.addColorStop(0, mix(color, WHITE, 0.35));
   g.addColorStop(0.55, color);
-  g.addColorStop(1, mix(color, INK, 0.3));
+  g.addColorStop(1, mix(color, INK, 0.22));
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
   if (d >= 12) {
-    ctx.strokeStyle = mix(color, INK, 0.35, 0.7);
+    ctx.strokeStyle = mix(color, INK, 0.3, 0.4);
     ctx.lineWidth = Math.max(0.8, d * 0.04);
     ctx.stroke();
   }
   // Specular highlight.
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.beginPath();
   ctx.ellipse(cx - r * 0.32, cy - r * 0.38, r * 0.3, r * 0.17, -0.6, 0, Math.PI * 2);
   ctx.fill();
@@ -56,29 +58,43 @@ export function drawBead(ctx: CanvasRenderingContext2D, color: string, cx: numbe
 
 /** The colored square of a cell: the color a gem must have to belong here. */
 export function drawCellSquare(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, s: number) {
-  const inset = s * 0.04;
-  ctx.fillStyle = color;
+  const inset = s * 0.025;
+  ctx.fillStyle = mix(color, PANEL_RGB, 0.14);
   ctx.beginPath();
   ctx.roundRect(cx - s / 2 + inset, cy - s / 2 + inset, s - inset * 2, s - inset * 2, s * 0.16);
   ctx.fill();
   if (s >= 10) {
     // A soft edge, so pale cells still show against the pale panel.
-    ctx.strokeStyle = mix(color, INK, 0.16, 0.8);
+    ctx.strokeStyle = mix(color, INK, 0.14, 0.55);
     ctx.lineWidth = Math.max(1, s * 0.05);
     ctx.stroke();
   }
 }
 
-/** An empty socket in a cell, shaded in the cell's own color. */
-export function drawSocket(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, d: number) {
-  const r = d / 2;
-  const g = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.2, cx, cy, r);
-  g.addColorStop(0, mix(color, INK, 0.38));
-  g.addColorStop(1, mix(color, INK, 0.18));
-  ctx.fillStyle = g;
+/**
+ * A whole empty cell of size `s`: a pale wash of the color it needs, with a
+ * hollow ring where the bead belongs. Clearly not a bead, still readable.
+ */
+export function drawEmptyCell(ctx: CanvasRenderingContext2D, color: string, cx: number, cy: number, s: number) {
+  const inset = s * 0.025;
+  ctx.fillStyle = mix(color, PANEL_RGB, 0.62);
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+  ctx.roundRect(cx - s / 2 + inset, cy - s / 2 + inset, s - inset * 2, s - inset * 2, s * 0.16);
   ctx.fill();
+  if (s >= 10) {
+    ctx.strokeStyle = mix(color, PANEL_RGB, 0.3, 0.7);
+    ctx.lineWidth = Math.max(1, s * 0.05);
+    ctx.stroke();
+  }
+  // The hole: a ring in the cell's full color around a slightly recessed center.
+  const r = s * BEAD * 0.42;
+  ctx.fillStyle = mix(color, PANEL_RGB, 0.78);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = mix(color, INK, 0.08, 0.9);
+  ctx.lineWidth = Math.max(1, s * 0.07);
+  ctx.stroke();
 }
 
 /** A four-point twinkle. */
@@ -103,12 +119,12 @@ function ladder(px: number): number {
   return Math.ceil(px / 32) * 32;
 }
 
-export type SpriteKind = 'bead' | 'cell' | 'socket';
+export type SpriteKind = 'bead' | 'cell' | 'empty';
 
 /**
  * A square sprite about `px` device pixels wide. Sizes snap up to a ladder
  * and are scaled down on draw, so pinch-zooming does not fill the cache.
- * 'bead' fills the sprite; 'cell' is a full cell square; 'socket' is sized like a bead.
+ * 'bead' fills the sprite; 'cell' and 'empty' are full cells.
  */
 export function sprite(kind: SpriteKind, color: string, px: number): HTMLCanvasElement {
   const s = ladder(Math.max(4, px));
@@ -120,7 +136,7 @@ export function sprite(kind: SpriteKind, color: string, px: number): HTMLCanvasE
     const ctx = c.getContext('2d')!;
     if (kind === 'bead') drawBead(ctx, color, s / 2, s / 2, s * 0.94);
     else if (kind === 'cell') drawCellSquare(ctx, color, s / 2, s / 2, s);
-    else drawSocket(ctx, color, s / 2, s / 2, s);
+    else drawEmptyCell(ctx, color, s / 2, s / 2, s);
     if (cache.size > 1500) cache.clear();
     cache.set(key, c);
   }

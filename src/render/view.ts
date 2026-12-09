@@ -48,7 +48,7 @@ const BOUNCE_MS = 240;
 const LIFT_MS = 140;
 /** A gem sitting in its right cell is drawn a little bigger: snug and done. */
 const SNUG = 0.8;
-const PANEL = 'rgba(255,255,255,0.62)';
+const PANEL = 'rgb(240,234,246)';
 const FONT = 'ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export class GameView {
@@ -180,7 +180,7 @@ export class GameView {
 
   /**
    * Show these gems lifted (or none). Cells under lifted gems show their empty
-   * socket. `still` keeps gems that were already up from rising again.
+   * cell. `still` keeps gems that were already up from rising again.
    */
   setSelection(sel: Selection | null, still = false) {
     const before = [...this.liftedCells];
@@ -450,14 +450,13 @@ export class GameView {
     const cs = this.camera.cell;
     const p = this.cellPos(cell);
     const pal = this.board.palette;
-    ctx.drawImage(sprite('cell', pal[t], cs * this.k), p.x - cs / 2, p.y - cs / 2, cs, cs);
-    if (this.showsGem(cell)) {
-      const d = this.gemSize(cell);
-      ctx.drawImage(sprite('bead', pal[this.state.gems[cell]], d * this.k), p.x - d / 2, p.y - d / 2, d, d);
-    } else {
-      const d = cs * BEAD;
-      ctx.drawImage(sprite('socket', pal[t], d * this.k), p.x - d / 2, p.y - d / 2, d, d);
+    if (!this.showsGem(cell)) {
+      ctx.drawImage(sprite('empty', pal[t], cs * this.k), p.x - cs / 2, p.y - cs / 2, cs, cs);
+      return;
     }
+    ctx.drawImage(sprite('cell', pal[t], cs * this.k), p.x - cs / 2, p.y - cs / 2, cs, cs);
+    const d = this.gemSize(cell);
+    ctx.drawImage(sprite('bead', pal[this.state.gems[cell]], d * this.k), p.x - d / 2, p.y - d / 2, d, d);
   }
 
   private renderLayer() {
@@ -634,7 +633,7 @@ export class GameView {
     const target = this.sel?.source === 'board';
     ctx.beginPath();
     ctx.roundRect(tray.x, tray.y, tray.w, tray.h, 16);
-    ctx.fillStyle = target && full ? 'rgba(255,226,236,0.85)' : target ? 'rgba(255,255,255,0.9)' : PANEL;
+    ctx.fillStyle = target && full ? 'rgba(255,226,236,0.85)' : target ? 'rgb(248,244,251)' : PANEL;
     ctx.fill();
     if (target && !full) {
       // Gems are lifted: the tray is a place they can go.

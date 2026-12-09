@@ -1,9 +1,9 @@
 :root {
-  --bg: #f7f0fd;
-  --bg2: #fdeff4;
+  --bg: #ece5f3;
+  --bg2: #f1e7ee;
   --ink: #4b3d66;
   --soft: #7a6a96;
-  --panel: rgba(255, 255, 255, 0.7);
+  --panel: rgba(250, 247, 252, 0.75);
   --accent: #ff8fb8;
   --accent-ink: #fff;
   --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
