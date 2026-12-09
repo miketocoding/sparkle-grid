@@ -1,6 +1,7 @@
 // Level maker: paint a grid or quantize a PNG, export level JSON, and check
 // the picture works as a level. Runs fully in the browser, nothing uploads.
 
+import { MAX_H, MAX_W } from '../core/constants.ts';
 import type { LevelPicture } from '../core/types.ts';
 import { buildBoard, colorCounts, overHalfColor } from '../core/board.ts';
 import { isValidStart, scramble } from '../core/scramble.ts';
@@ -138,8 +139,8 @@ $('t-fill').onclick = () => setTool('fill');
 $('t-erase').onclick = () => setTool('erase');
 
 $('resize').onclick = () => {
-  const W = clamp(Number(($('w') as HTMLInputElement).value), 4, 48);
-  const H = clamp(Number(($('h') as HTMLInputElement).value), 4, 48);
+  const W = clamp(Number(($('w') as HTMLInputElement).value), 4, MAX_W);
+  const H = clamp(Number(($('h') as HTMLInputElement).value), 4, MAX_H);
   grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => grid[y]?.[x] ?? null));
   w = W;
   h = H;
@@ -190,9 +191,9 @@ $('quant').onclick = () => runQuantize();
 
 function runQuantize() {
   if (!image) return alert('Choose an image first.');
-  const max = clamp(Number(($('max') as HTMLInputElement).value), 8, 48);
+  const max = clamp(Number(($('max') as HTMLInputElement).value), 8, MAX_H);
   const k = clamp(Number(($('k') as HTMLInputElement).value), 2, 16);
-  const scale = Math.min(1, max / Math.max(image.width, image.height));
+  const scale = Math.min(1, max / image.height, Math.min(max, MAX_W) / image.width);
   const W = Math.max(1, Math.round(image.width * scale));
   const H = Math.max(1, Math.round(image.height * scale));
   const c = document.createElement('canvas');

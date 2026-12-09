@@ -728,8 +728,11 @@ export class GameView {
       sparkle(ctx, lead.x, lead.y, r * 1.6, theme().spark);
       sparkle(ctx, lead.x, lead.y, r * 0.7, theme().sparkCore);
     }
+    // Gems that landed this frame were not drawn yet (the tray and picture
+    // are drawn first), so always draw one more frame after a landing.
+    const landed = keep.length < this.flights.length;
     this.flights = keep;
-    return keep.length > 0;
+    return keep.length > 0 || landed;
   }
 
   private land(f: Flight, dest: { x: number; y: number }, now: number) {

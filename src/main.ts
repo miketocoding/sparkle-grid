@@ -166,7 +166,10 @@ function tapCell(cell: number) {
 
 function tapTray(slot: number) {
   const s = state!;
-  if (sel?.source === 'board') {
+  const tapped = s.tray[slot];
+  // Tapping a tray gem always selects it, just like tapping a gem on the
+  // board; only an empty slot parks the lifted board gems.
+  if (sel?.source === 'board' && tapped === undefined) {
     view.flush();
     const e = park(s, sel);
     if (!e) {
@@ -178,7 +181,6 @@ function tapTray(slot: number) {
     afterMove(false);
     return;
   }
-  const tapped = s.tray[slot];
   if (sel?.source === 'tray' && (tapped === undefined || tapped === sel.color)) return setSel(null);
   if (tapped === undefined) return;
   view.flush();

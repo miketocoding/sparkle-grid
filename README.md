@@ -9,7 +9,7 @@ It is a static site with no backend, accounts, ads, analytics, cookies or third-
 - Every cell shows the color it needs as a colored square behind its gem. At the start, no gem is in its right cell.
 - Tap a misplaced gem. It lifts, along with every connected, misplaced gem of the same color. Gems connect in all eight directions, diagonals included.
 - Tap an empty cell that needs that color. The lifted gems fill it and the connected empty cells of that color, starting where you tapped. Gems that don't fit stay lifted, so you can tap another empty spot of that color.
-- Or tap the **tray** at the bottom to park the lifted gems. It holds 20. If they don't all fit, the rest stay lifted. Tap a tray gem to lift every tray gem of that color.
+- Or tap an empty spot in the **tray** at the bottom to park the lifted gems. It holds 20. If they don't all fit, the rest stay lifted. Tap a tray gem to lift every tray gem of that color (this switches away from any gems lifted on the board).
 - Gems in their right cell lock in place. Tapping a locked gem or a cell of the wrong color does nothing.
 - To put lifted gems back where they came from, tap them again or tap a different group.
 - Undo is unlimited, and Restart starts the picture over.
@@ -63,7 +63,7 @@ One rule limits pictures: no color may cover more than half the picture, or ther
 4. Save it to `src/levels/pictures/`, then add an entry to `LEVELS` in `src/levels/catalog.ts`. Pick a new `seed`.
 5. Run `npm test` to confirm it's valid and can be finished.
 
-The format is `{ "id", "name", "palette": ["#hex", ...], "grid": [[index or null, ...], ...] }`. Pictures can be up to 48×48 and don't have to be square. Keep colors clearly different (the level maker warns below ΔE 30), and keep every color under half the picture.
+The format is `{ "id", "name", "palette": ["#hex", ...], "grid": [[index or null, ...], ...] }`. Pictures can be up to 28 wide and 34 tall (`MAX_W`/`MAX_H` in `src/core/constants.ts`) and don't have to be square. Keep colors clearly different (the level maker warns below ΔE 30), and keep every color under half the picture.
 
 If you change the scramble in a way that changes existing starts, bump `GENERATOR_VERSION` in `src/core/constants.ts`. Saved half-finished levels are then discarded instead of loading a layout that no longer matches.
 

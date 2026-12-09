@@ -11,12 +11,22 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'levels',
 // ---- tiny raster helpers ------------------------------------------------
 
 class Pic {
-  constructor(w, h) {
+  /**
+   * A w×h grid. Shapes are given in design units; `k` grid cells per design
+   * unit lets a picture designed at one size be drawn smaller.
+   */
+  constructor(w, h, k = 1) {
     this.w = w;
     this.h = h;
+    this.k = k;
     this.g = Array.from({ length: h }, () => Array(w).fill(null));
   }
+  /** One cell, in design units (rounded to the nearest cell). */
   set(x, y, c) {
+    this.cell(Math.floor((x + 0.5) * this.k), Math.floor((y + 0.5) * this.k), c);
+  }
+  /** One cell, in grid cells. */
+  cell(x, y, c) {
     if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y][x] = c;
   }
   get(x, y) {
@@ -25,7 +35,15 @@ class Pic {
   each(test, c, only) {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++)
-        if (test(x + 0.5, y + 0.5) && (!only || only.includes(this.g[y][x]))) this.g[y][x] = c;
+        if (test((x + 0.5) / this.k, (y + 0.5) / this.k) && (!only || only.includes(this.g[y][x]))) this.g[y][x] = c;
+  }
+  /** A block exactly w×h grid cells, centered on design point (cx, cy). */
+  block(cx, cy, w, h, c, only) {
+    const x0 = Math.round(cx * this.k - w / 2);
+    const y0 = Math.round(cy * this.k - h / 2);
+    for (let y = y0; y < y0 + h; y++)
+      for (let x = x0; x < x0 + w; x++)
+        if (x >= 0 && y >= 0 && x < this.w && y < this.h && (!only || only.includes(this.g[y][x]))) this.g[y][x] = c;
   }
   rect(x0, y0, x1, y1, c, only) {
     this.each((x, y) => x > x0 && x < x1 + 1 && y > y0 && y < y1 + 1, c, only);
@@ -39,8 +57,9 @@ class Pic {
   poly(pts, c, only) {
     this.each((x, y) => inPoly(pts, x, y), c, only);
   }
-  /** Thick line made of circles. */
+  /** Thick line made of circles (at least one cell wide). */
   stroke(pts, r, c, only) {
+    r = Math.max(r, 0.62 / this.k);
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, ay] = pts[i];
       const [bx, by] = pts[i + 1];
@@ -256,35 +275,35 @@ function house() {
 
 function cat() {
   // 0 outline, 1 orange, 2 dark orange, 3 cream, 4 pink, 5 green, 6 yarn, 7 yarn light
-  const p = new Pic(32, 32);
-  p.stroke([[21, 27], [26, 24], [27.5, 19], [26, 15.5]], 1.5, 1); // tail
+  // Designed on a 32 grid, drawn at 26×26.
+  const p = new Pic(26, 26, 26 / 32);
+  p.stroke([[21, 27], [26, 24], [27.5, 19], [26, 15.5]], 1.6, 1); // tail
   p.ellipse(14, 23.5, 9, 7.6, 1); // body
   p.poly([[5.5, 9], [6.5, 1.5], [12, 5]], 1); // ears
   p.poly([[16, 5], [21.5, 1.5], [22.5, 9]], 1);
-  p.poly([[7.2, 6.5], [7.6, 3.4], [10, 5.2]], 4);
-  p.poly([[18, 5.2], [20.4, 3.4], [20.8, 6.5]], 4);
+  p.poly([[6.8, 6.8], [7.4, 2.8], [10.6, 5.4]], 4);
+  p.poly([[17.4, 5.4], [20.6, 2.8], [21.2, 6.8]], 4);
   p.ellipse(14, 11, 9, 7.2, 1); // head
   p.ellipse(14, 23.5, 4.4, 5.5, 3, [1]); // chest
-  p.ellipse(14, 14.6, 4.2, 2.6, 3, [1]); // muzzle
+  p.ellipse(14, 14.8, 4.4, 2.8, 3, [1]); // muzzle
   p.ellipse(10, 30.2, 2.8, 1.6, 3); // paws
   p.ellipse(18, 30.2, 2.8, 1.6, 3);
-  p.stroke([[25.6, 17], [26.8, 16]], 0.7, 2); // tail tip stripe
-  p.rect(9, 8, 10, 9, 5); // eyes
-  p.rect(17, 8, 18, 9, 5);
-  for (const x of [12, 14, 16]) p.rect(x - 1, 4, x - 1, 6, 2); // forehead stripes
-  for (const y of [19, 22, 25]) {
-    p.rect(5, y, 7, y, 2, [1]);
-    p.rect(20, y, 22, y, 2, [1]);
+  p.stroke([[25.4, 17.2], [27, 16]], 0.9, 2); // tail tip
+  p.block(9.6, 8.8, 2, 2, 5); // eyes: green, with a dark lower half
+  p.block(18.4, 8.8, 2, 2, 5);
+  p.block(9.6, 9.6, 2, 1, 0);
+  p.block(18.4, 9.6, 2, 1, 0);
+  p.block(14, 4.8, 3, 2, 2, [1]); // forehead patch
+  for (const y of [19.5, 24]) {
+    p.block(6, y, 2, 2, 2, [1]); // side stripes
+    p.block(22, y, 2, 2, 2, [1]);
   }
   p.circle(26.5, 27.5, 4, 6); // yarn
   p.outline(0);
-  p.stroke([[23.5, 26], [26, 24.6], [29.5, 25.5]], 0.5, 7, [6]);
-  p.stroke([[23.6, 29], [27, 27.5], [29.8, 28.5]], 0.5, 7, [6]);
-  p.set(10, 9, 0); // pupils
-  p.set(18, 9, 0);
-  p.rect(13, 12, 14, 12, 4); // nose
-  p.set(13, 14, 0); // mouth
-  p.set(14, 14, 0);
+  p.stroke([[23.5, 26.2], [29.5, 25.6]], 0.5, 7, [6]);
+  p.stroke([[23.6, 29], [29.8, 28.6]], 0.5, 7, [6]);
+  p.block(14, 12.8, 2, 1, 4); // nose
+  p.block(14, 14.2, 2, 1, 0); // mouth
   return {
     id: 'cat', name: 'Napping Cat',
     palette: ['#4a3b5c', '#ffa53d', '#b8452a', '#fff4e0', '#ff8fc0', '#3ecf6e', '#4d7cff', '#a8ecff'],
@@ -293,56 +312,50 @@ function cat() {
 }
 
 function tree() {
-  // 0 dark green, 1 green, 2 light green, 3 apple, 4 apple shine, 5 trunk, 6 trunk dark, 7 grass, 8 flowers
-  const p = new Pic(32, 40);
-  p.ellipse(16, 37, 15.5, 3.2, 7); // grass mound
-  p.poly([[12.5, 22], [19.5, 22], [20, 33], [23, 36.5], [9, 36.5], [12, 33]], 5); // trunk
-  p.stroke([[14.5, 25], [14.5, 34]], 0.5, 6, [5]);
-  p.stroke([[17.5, 27], [17.5, 33]], 0.5, 6, [5]);
+  // 0 dark green, 1 green, 2 light green, 3 apple, 4 trunk, 5 trunk dark, 6 grass
+  // Designed on a 32×40 grid, drawn at 26×32.
+  const p = new Pic(26, 32, 26 / 32);
+  p.ellipse(16, 37, 15.5, 3.4, 6); // grass mound
+  p.poly([[12.5, 22], [19.5, 22], [20, 33], [23, 36.5], [9, 36.5], [12, 33]], 4); // trunk
+  p.stroke([[14.6, 25], [14.6, 34]], 0.6, 5, [4]);
+  p.stroke([[17.6, 27], [17.6, 33]], 0.6, 5, [4]);
   for (const [x, y, r] of [[16, 14, 10.5], [8, 16.5, 6.5], [24, 16.5, 6.5], [11.5, 8, 6.5], [20.5, 8, 6.5], [16, 5, 5]]) p.circle(x, y, r, 1);
-  for (const [x, y, r] of [[10.5, 7, 3.4], [18.5, 5, 3], [6.5, 14.5, 3], [14, 12, 3]]) p.circle(x, y, r, 2, [1]);
+  for (const [x, y, r] of [[10.5, 7, 3.6], [18.5, 5, 3.2], [6.5, 14.5, 3.2], [14, 12, 3.2]]) p.circle(x, y, r, 2, [1]);
   p.outline(0);
-  for (const [x, y] of [[9, 11], [21, 11], [15, 17], [6, 19], [25, 19], [19, 15], [11, 19], [16, 7]]) {
-    p.rect(x, y, x + 1, y + 1, 3, [1, 2]);
-    p.set(x, y, 4);
-  }
-  for (const [x, y] of [[4, 36], [8, 38], [25, 36], [28, 38], [21, 38], [2, 38]]) p.set(x, y, 8);
+  // Apples: 2×2, all one color, so each is one group to place.
+  for (const [x, y] of [[9.5, 11.5], [21.5, 11.5], [15.5, 17.5], [6.5, 19.5], [25.5, 19.5], [19.5, 15.5], [11.5, 19.5], [16.5, 7.5]]) p.block(x, y, 2, 2, 3, [1, 2]);
   return {
     id: 'tree', name: 'Apple Tree',
-    palette: ['#1f5e45', '#46b04f', '#d2f06a', '#ff3b4f', '#ffffff', '#b07040', '#5a3424', '#3fb6c8', '#b89cff'],
+    palette: ['#1f5e45', '#46b04f', '#d2f06a', '#ff3b4f', '#b07040', '#5a3424', '#3fb6c8'],
     grid: p.g,
   };
 }
 
 function dog() {
-  // 0 outline, 1 tan, 2 cream, 3 ears, 4 nose, 5 tongue+cheeks, 6 ball stripe, 7 collar, 8 tag, 9 ball
-  const p = new Pic(40, 40);
+  // 0 outline, 1 tan, 2 cream, 3 ears, 4 eyes+nose, 5 tongue+cheeks, 6 ball stripe, 7 collar, 8 tag, 9 ball
+  // Designed on a 40 grid, drawn at 28×28.
+  const p = new Pic(28, 28, 28 / 40);
   p.ellipse(20, 32, 10.5, 8, 1); // body
   p.ellipse(20, 32.5, 5, 6.5, 2, [1]); // chest
-  p.ellipse(13.5, 37.5, 3.2, 1.6, 2); // paws
-  p.ellipse(26.5, 37.5, 3.2, 1.6, 2);
-  p.rect(11, 24, 28, 25, 7, [1, 2]); // collar
-  p.ellipse(8.5, 16, 4, 8.5, 3); // ears
-  p.ellipse(31.5, 16, 4, 8.5, 3);
+  p.ellipse(13.5, 37.5, 3.4, 1.8, 2); // paws
+  p.ellipse(26.5, 37.5, 3.4, 1.8, 2);
+  p.rect(11, 24, 28, 25.4, 7, [1, 2]); // collar
+  p.ellipse(8.5, 16, 4.2, 8.5, 3); // ears
+  p.ellipse(31.5, 16, 4.2, 8.5, 3);
   p.ellipse(20, 14.5, 11, 10, 1); // head
-  p.ellipse(20, 19.8, 6.5, 4.6, 2, [1]); // muzzle
-  p.ellipse(20, 9.5, 2, 5, 2, [1]); // blaze
-  p.circle(35, 34.5, 3.6, 9); // ball
+  p.ellipse(20, 19.8, 6.8, 4.8, 2, [1]); // muzzle
+  p.ellipse(20, 9.5, 2.4, 5, 2, [1]); // blaze
+  p.circle(35, 34.5, 3.8, 9); // ball
   p.outline(0);
   p.seam(3, [1], 0); // ear edges
-  p.circle(15.5, 13.5, 1.5, 4); // eyes
-  p.circle(24.5, 13.5, 1.5, 4);
-  p.set(15, 13, 2);
-  p.set(24, 13, 2);
-  p.ellipse(20, 17.6, 2.4, 1.5, 4); // nose
-  p.set(19, 20, 0); // mouth
-  p.set(20, 19, 0);
-  p.set(21, 20, 0);
-  p.ellipse(20, 22.2, 1.6, 1.6, 5); // tongue
-  p.rect(12, 18, 13, 18, 5); // cheeks
-  p.rect(26, 18, 27, 18, 5);
-  p.circle(20, 27.6, 1.5, 8); // tag
-  p.stroke([[31.6, 33.5], [38.4, 35.5]], 0.6, 6, [9]); // ball stripe
+  p.block(15.5, 13.5, 2, 2, 4); // eyes
+  p.block(24.5, 13.5, 2, 2, 4);
+  p.block(20, 17.8, 3, 2, 4); // nose
+  p.block(20, 22.4, 2, 2, 5); // tongue
+  p.block(12.6, 18.4, 2, 1, 5); // cheeks
+  p.block(27.4, 18.4, 2, 1, 5);
+  p.block(20, 28, 2, 2, 8); // tag
+  p.stroke([[31.6, 33.5], [38.4, 35.5]], 0.7, 6, [9]); // ball stripe
   return {
     id: 'dog', name: 'Good Puppy',
     palette: ['#6a4a8c', '#e0a060', '#fff6ea', '#8a4f2c', '#1c1c24', '#ff7aa8', '#4cc96a', '#e3283c', '#ffc61a', '#4a8cff'],
@@ -351,6 +364,34 @@ function dog() {
 }
 
 const pictures = [heart, sun, mushroom, flower, cactus, fish(), house(), cat(), tree(), dog()];
+
+/** Sizes of same-color areas (cells touching in 8 directions, like the game). */
+function groupSizes(grid) {
+  const h = grid.length;
+  const w = grid[0].length;
+  const seen = grid.map((r) => r.map(() => false));
+  const out = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (seen[y][x] || grid[y][x] === null) continue;
+      const c = grid[y][x];
+      const q = [[x, y]];
+      seen[y][x] = true;
+      for (let i = 0; i < q.length; i++) {
+        const [qx, qy] = q[i];
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = qx + dx;
+            const ny = qy + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h || seen[ny][nx] || grid[ny][nx] !== c) continue;
+            seen[ny][nx] = true;
+            q.push([nx, ny]);
+          }
+      }
+      out.push(q.length);
+    }
+  return out;
+}
 
 // ---- write ------------------------------------------------------------------
 
@@ -363,7 +404,10 @@ for (const pic of pictures) {
     .replace('"grid":[[', '"grid":[\n    [');
   writeFileSync(join(OUT, `${pic.id}.json`), json + '\n');
   const cells = pic.grid.flat().filter((v) => v !== null).length;
-  console.log(`${pic.id.padEnd(9)} ${pic.grid[0].length}x${pic.grid.length}  colors ${pic.palette.length}  gems ${cells}`);
+  const sizes = groupSizes(pic.grid);
+  const ones = sizes.filter((n) => n === 1).length;
+  const twos = sizes.filter((n) => n === 2).length;
+  console.log(`${pic.id.padEnd(9)} ${pic.grid[0].length}x${pic.grid.length}  colors ${pic.palette.length}  gems ${cells}  areas ${sizes.length}  single cells ${ones}  pairs ${twos}`);
 }
 
 const previewDir = process.argv.includes('--preview') ? process.argv[process.argv.indexOf('--preview') + 1] : null;
