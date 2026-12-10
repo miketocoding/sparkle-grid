@@ -64,10 +64,10 @@ Levels normally unlock one after another. To open them all on a device, tap the 
 1. Open `dev.html` (http://localhost:5173/dev.html, or `/dev.html` on your deployed site).
 2. Paint a grid, or load a small PNG and press **Quantize** to reduce it to N colors.
 3. Press **Check & preview start** to check the picture's colors and see its scrambled start, then **Download** the JSON.
-4. Save it to `src/levels/pictures/`, then add an entry to `LEVELS` in `src/levels/catalog.ts`. Levels are ordered so each is a little harder than the last (more moves and more gems), so put it where it fits. Try a few seeds and keep the one whose start has the fewest single gems.
+4. Save it to `src/levels/pictures/`, then add an entry to `LEVELS` in `src/levels/catalog.ts`. The first 12 levels ramp up gently; after that, easier and harder levels alternate so a long level is followed by a breather. Put it where it fits. Try a few seeds and keep the one whose start has the fewest single gems.
 5. Add the level's layout fingerprint to `LAYOUTS` in `tests/scramble.test.ts` (the failing test prints it), then run `npm test` to confirm it's valid and can be finished.
 
-The format is `{ "id", "name", "palette": ["#hex", ...], "grid": [[index or null, ...], ...] }`. Pictures can be up to 28 wide and 34 tall (`MAX_W`/`MAX_H` in `src/core/constants.ts`) and don't have to be square. Keep colors clearly different (the level maker warns below ΔE 30), and keep every color under half the picture.
+The format is `{ "id", "name", "palette": ["#hex", ...], "grid": [[index or null, ...], ...] }`. Pictures can be up to 28 wide and 34 tall (`MAX_W`/`MAX_H` in `src/core/constants.ts`) and don't have to be square. Keep pictures to about 450 gems so a level doesn't drag. Keep colors clearly different (the level maker warns below ΔE 30), especially colors that touch, and keep every color under half the picture.
 
 If you change the scramble in a way that changes existing starts, bump `GENERATOR_VERSION` in `src/core/constants.ts`. Saved half-finished levels are then discarded instead of loading a layout that no longer matches.
 

@@ -1,4 +1,4 @@
-{"id":"bunny","name":"Bunny & Carrot","palette":["#5a4a6e","#c4b2ec","#ff9cc4","#ff8a1f","#a5e05a","#3f9a52","#ffffff"],"grid":[
+{"id":"bunny","name":"Bunny","palette":["#5a4a6e","#c4b2ec","#ff6aa0","#ff8a1f","#a5e05a","#3f9a52","#ffffff"],"grid":[
     [null,null,null,null,null,null,null,0,0,0,null,null,null,null,0,0,0,null,null,null,null,null,null,null],
     [null,null,null,null,null,null,0,1,1,1,0,null,null,0,1,1,1,0,null,null,null,null,null,null],
     [null,null,null,null,null,null,0,1,1,1,0,null,null,0,1,1,1,0,null,null,null,null,null,null],

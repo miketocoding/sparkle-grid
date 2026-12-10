@@ -1,4 +1,4 @@
-{"id":"cupcake","name":"Party Cupcake","palette":["#5a3d6b","#6ec6ff","#2f7fd0","#ffc2e0","#ff7ab8","#e3283c","#ffe14d"],"grid":[
+{"id":"cupcake","name":"Cupcake","palette":["#5a3d6b","#8fe8d8","#2f7fd0","#ffc2e0","#ff7ab8","#e3283c","#ffe14d"],"grid":[
     [null,null,null,null,null,null,null,null,null,null,null,null,0,0,null,null,null,null,null,null,null,null],
     [null,null,null,null,null,null,null,null,null,0,0,0,0,null,null,null,null,null,null,null,null,null],
     [null,null,null,null,null,null,null,null,0,5,5,0,5,0,null,null,null,null,null,null,null,null],

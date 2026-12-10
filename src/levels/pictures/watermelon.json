@@ -1,0 +1,17 @@
+{"id":"watermelon","name":"Watermelon","palette":["#3a2f4a","#2f8a4a","#b6f07a","#f2fbd6","#ff4d6d"],"grid":[
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+    [null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null],
+    [0,1,2,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,1,0],
+    [0,1,2,3,4,4,4,4,0,4,4,4,4,4,4,4,4,4,0,4,4,4,3,2,1,0],
+    [0,1,2,3,4,4,4,4,0,4,4,4,4,4,4,4,4,4,0,4,4,4,3,2,1,0],
+    [0,1,1,2,3,4,4,4,4,4,4,4,4,0,4,4,4,4,4,4,4,3,2,1,1,0],
+    [null,0,1,2,3,4,4,4,4,4,4,4,4,0,4,4,4,4,4,4,4,3,2,1,0,null],
+    [null,0,1,1,2,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,1,1,0,null],
+    [null,null,0,1,1,2,3,4,4,4,0,4,4,4,4,0,4,4,4,3,2,1,1,0,null,null],
+    [null,null,null,0,1,2,2,3,4,4,0,4,4,4,4,0,4,4,3,2,2,1,0,null,null,null],
+    [null,null,null,null,0,1,1,2,3,3,3,4,4,4,4,3,3,3,2,1,1,0,null,null,null,null],
+    [null,null,null,null,null,0,1,1,2,2,2,3,3,3,3,2,2,2,1,1,0,null,null,null,null,null],
+    [null,null,null,null,null,null,0,0,1,1,1,1,1,1,1,1,1,1,0,0,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,0,0,0,1,1,1,1,0,0,0,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]]}

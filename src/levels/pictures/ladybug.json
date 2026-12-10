@@ -1,4 +1,4 @@
-{"id":"ladybug","name":"Ladybug","palette":["#2b2440","#ff3b3b","#7ad06a","#2f8a4a","#ffffff"],"grid":[
+{"id":"ladybug","name":"Ladybug","palette":["#2b2440","#ff3b3b","#7ad06a","#1f6a3a","#ffffff"],"grid":[
     [null,null,null,null,null,null,null,null,0,null,null,null,null,null,null,0,null,0,0,0,0,null],
     [null,null,null,null,null,null,null,null,0,0,null,null,0,null,0,0,0,2,2,2,2,0],
     [null,null,null,null,null,null,null,null,0,0,0,0,2,0,0,2,2,2,2,2,2,0],

@@ -27,6 +27,21 @@ import whale from './pictures/whale.json';
 import teacup from './pictures/teacup.json';
 import penguin from './pictures/penguin.json';
 import lighthouse from './pictures/lighthouse.json';
+import watermelon from './pictures/watermelon.json';
+import icecream from './pictures/icecream.json';
+import donut from './pictures/donut.json';
+import frog from './pictures/frog.json';
+import duck from './pictures/duck.json';
+import bee from './pictures/bee.json';
+import butterfly from './pictures/butterfly.json';
+import octopus from './pictures/octopus.json';
+import panda from './pictures/panda.json';
+import hedgehog from './pictures/hedgehog.json';
+import pineapple from './pictures/pineapple.json';
+import rocket from './pictures/rocket.json';
+import snowman from './pictures/snowman.json';
+import kite from './pictures/kite.json';
+import jellyfish from './pictures/jellyfish.json';
 
 export interface LevelEntry {
   picture: LevelPicture;
@@ -43,8 +58,10 @@ export interface Level {
 }
 
 /**
- * Level order: each level a little harder than the last, ranked by the
- * moves a good player needs plus the number of gems (time to play).
+ * Level order, ranked by the moves a good player needs plus the number of
+ * gems (time to play). The first 12 ramp up gently; after that easier and
+ * harder levels alternate, so each long level is followed by a breather.
+ * Pictures stay at about 450 gems or fewer so no level drags.
  */
 export const LEVELS: LevelEntry[] = [
   { picture: heart as LevelPicture, seed: 1857 },
@@ -53,25 +70,40 @@ export const LEVELS: LevelEntry[] = [
   { picture: flower as LevelPicture, seed: 5130 },
   { picture: mushroom as LevelPicture, seed: 3433 },
   { picture: fish as LevelPicture, seed: 6652 },
+  { picture: icecream as LevelPicture, seed: 100446 },
   { picture: strawberry as LevelPicture, seed: 11859 },
   { picture: rainbow as LevelPicture, seed: 16250 },
+  { picture: bee as LevelPicture, seed: 31950 },
+  { picture: duck as LevelPicture, seed: 200525 },
   { picture: house as LevelPicture, seed: 7698 },
   { picture: sailboat as LevelPicture, seed: 13886 },
-  { picture: snail as LevelPicture, seed: 18481 },
-  { picture: ladybug as LevelPicture, seed: 12533 },
+  { picture: frog as LevelPicture, seed: 29507 },
+  { picture: kite as LevelPicture, seed: 39193 },
+  { picture: tree as LevelPicture, seed: 300331 },
+  { picture: watermelon as LevelPicture, seed: 27228 },
+  { picture: lighthouse as LevelPicture, seed: 100132 },
   { picture: turtle as LevelPicture, seed: 19005 },
-  { picture: teacup as LevelPicture, seed: 24380 },
-  { picture: whale as LevelPicture, seed: 22511 },
-  { picture: balloon as LevelPicture, seed: 17393 },
+  { picture: snowman as LevelPicture, seed: 38979 },
+  { picture: ladybug as LevelPicture, seed: 12533 },
   { picture: moon as LevelPicture, seed: 20605 },
-  { picture: lighthouse as LevelPicture, seed: 25953 },
-  { picture: cupcake as LevelPicture, seed: 14285 },
-  { picture: penguin as LevelPicture, seed: 24079 },
-  { picture: bunny as LevelPicture, seed: 22173 },
+  { picture: rocket as LevelPicture, seed: 37721 },
+  { picture: pineapple as LevelPicture, seed: 36566 },
+  { picture: snail as LevelPicture, seed: 60431 },
+  { picture: donut as LevelPicture, seed: 200242 },
+  { picture: balloon as LevelPicture, seed: 200058 },
+  { picture: hedgehog as LevelPicture, seed: 200486 },
+  { picture: butterfly as LevelPicture, seed: 33395 },
+  { picture: panda as LevelPicture, seed: 100633 },
+  { picture: teacup as LevelPicture, seed: 24380 },
+  { picture: bunny as LevelPicture, seed: 200082 },
+  { picture: cupcake as LevelPicture, seed: 200341 },
+  { picture: octopus as LevelPicture, seed: 33316 },
+  { picture: whale as LevelPicture, seed: 22511 },
+  { picture: dog as LevelPicture, seed: 300553 },
+  { picture: penguin as LevelPicture, seed: 400723 },
+  { picture: owl as LevelPicture, seed: 100365 },
+  { picture: jellyfish as LevelPicture, seed: 100023 },
   { picture: cat as LevelPicture, seed: 9482 },
-  { picture: owl as LevelPicture, seed: 18128 },
-  { picture: dog as LevelPicture, seed: 10269 },
-  { picture: tree as LevelPicture, seed: 9689 },
 ];
 
 const cache = new Map<number, Level>();

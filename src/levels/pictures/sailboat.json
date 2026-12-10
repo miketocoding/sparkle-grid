@@ -1,4 +1,4 @@
-{"id":"sailboat","name":"Little Sailboat","palette":["#5a4632","#b8643c","#fffaf0","#ff5d73","#2f7fd6","#9be3ff","#ffcf33"],"grid":[
+{"id":"sailboat","name":"Sailboat","palette":["#5a4632","#b8643c","#fffaf0","#ff5d73","#2f7fd6","#9be3ff","#ffcf33"],"grid":[
     [null,null,null,null,null,null,null,null,null,null,null,null,3,3,null,null,null,null,null,null,null,null,null,null],
     [null,null,null,null,null,null,null,null,null,null,null,0,3,3,null,null,null,null,6,6,6,6,null,null],
     [null,null,null,null,null,null,null,null,null,null,null,0,null,null,null,null,null,6,6,6,6,6,6,null],
